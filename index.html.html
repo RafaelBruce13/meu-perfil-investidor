@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f242b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Meu Real em Dia" />
+  <title>Meu Real em Dia — Organização Financeira &amp; Primeiros Investimentos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          },
+          colors: {
+            papel: '#f6f4ef',
+            borda: '#e5e0d5',
+            lobo: '#1f242b',      // R$ 200
+            garoupa: '#0d6e8a',   // R$ 100
+            onca: '#b7791f',      // R$ 50
+            mico: '#c05621',      // R$ 20
+            arara: '#c53030',     // R$ 10
+            garca: '#6b46c1',     // R$ 5
+            tartaruga: '#2c7a7b'  // R$ 2
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-papel: #f6f4ef;
+      --bg-card: #ffffff;
+      --border-soft: #e5e0d5;
+      --sidebar: #1f242b;
+      --garoupa: #0d6e8a;
+      --onca: #b7791f;
+      --mico: #c05621;
+      --arara: #c53030;
+      --garca: #6b46c1;
+      --tartaruga: #2c7a7b;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-papel);
+      color: #1f242b;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Acessibilidade e toque fácil (15 a 60+ anos no celular) */
+    button, select, input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"], textarea {
+      min-height: 48px;
+    }
+    input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"], select, textarea {
+      font-size: 16px !important; /* Evita zoom automático no iPhone */
+    }
+    @media (min-width: 1024px) {
+      input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"], select, textarea {
+        font-size: 15px !important;
+      }
+    }
+
+    input[type="checkbox"] {
+      min-height: 22px;
+      min-width: 22px;
+      width: 22px;
+      height: 22px;
+      accent-color: #0d6e8a;
+      cursor: pointer;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e0d5;
+      border-radius: 1.125rem;
+      box-shadow: 0 2px 8px rgba(31, 36, 43, 0.04);
+    }
+
+    .scroll-x {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+
+    /* Sidebar off-canvas */
+    #sidebar {
+      width: 288px;
+      background: #1f242b;
+      color: #f8fafc;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 50;
+    }
+    #sidebar.closed { transform: translateX(-100%); }
+    #sidebar.open { transform: translateX(0); }
+    @media (min-width: 1024px) {
+      #sidebar {
+        transform: translateX(0) !important;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        flex-shrink: 0;
+      }
+    }
+
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .chev { transform: rotate(180deg); }
+
+    @media print {
+      @page { margin: 12mm; size: A4; }
+      body { background: #fff !important; color: #1f242b !important; font-size: 11px !important; }
+      #sidebar, #mobile-header, #status-bar, #sidebar-backdrop, #toast-container, #onboarding-screen, .no-print {
+        display: none !important;
+      }
+      #app-shell { display: block !important; }
+      .tab-panel { display: none !important; }
+      #tab-memoria { display: block !important; }
+      .card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; break-inside: avoid; margin-bottom: 12px !important; }
+    }
+  </style>
+</head>
+<body class="bg-papel text-lobo">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-[80] flex flex-col gap-2 sm:w-80 pointer-events-none no-print"></div>
+
+  <!-- Backdrop Mobile -->
+  <div id="sidebar-backdrop" onclick="toggleMenu(false)" class="fixed inset-0 bg-black/60 backdrop-blur-[2px] z-40 hidden lg:hidden no-print"></div>
+
+  <!-- ======================================================================= -->
+  <!-- TELA DE PRIMEIRO ACESSO: BOAS-VINDAS → CADASTRO → 12 PERGUNTAS → PLANO  -->
+  <!-- ======================================================================= -->
+  <div id="onboarding-screen" class="hidden min-h-screen bg-papel flex flex-col justify-center items-center p-4 sm:p-6">
+    <div class="w-full max-w-2xl space-y-5">
+
+      <!-- Cabeçalho com Logo -->
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-lobo text-white font-extrabold text-xl shadow-md border-2 border-garoupa">
+          R$
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-lobo tracking-tight">Meu Real em Dia</h1>
+        <p class="text-xs sm:text-sm font-semibold text-garoupa uppercase tracking-wider">Organização Financeira &amp; Primeiros Investimentos</p>
+      </div>
+
+      <!-- ETAPA A: BOAS-VINDAS & CADASTRO -->
+      <div id="ob-step-register" class="card p-6 sm:p-8 space-y-5">
+        <div class="space-y-2 text-center sm:text-left">
+          <h2 class="text-xl font-extrabold text-lobo">Bem-vindo(a)! Vamos começar de um jeito simples.</h2>
+          <p class="text-sm text-stone-600 leading-relaxed">
+            Organize seu dinheiro do dia a dia, descubra <strong>quanto pode gastar por dia sem culpa</strong> e dê os primeiros passos nos investimentos — no seu ritmo.
+          </p>
+        </div>
+
+        <form onsubmit="iniciarQuiz(event)" class="space-y-4">
+          <div>
+            <label for="ob-nome" class="block text-sm font-bold text-lobo mb-1">Nome completo (ou como prefere ser chamado)</label>
+            <input id="ob-nome" type="text" required placeholder="Ex.: Maria Silva ou Rafael" class="w-full px-4 rounded-xl border border-borda bg-papel/50 focus:outline-none focus:ring-2 focus:ring-garoupa" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="ob-tel" class="block text-sm font-bold text-lobo mb-1">Telefone / WhatsApp</label>
+              <input id="ob-tel" type="tel" required maxlength="15" oninput="aplicarMascaraTelefone(this)" placeholder="(31) 99999-9999" class="w-full px-4 rounded-xl border border-borda bg-papel/50 focus:outline-none focus:ring-2 focus:ring-garoupa tabular-nums" />
+            </div>
+            <div>
+              <label for="ob-email" class="block text-sm font-bold text-lobo mb-1">E-mail</label>
+              <input id="ob-email" type="email" required placeholder="seunome@email.com" class="w-full px-4 rounded-xl border border-borda bg-papel/50 focus:outline-none focus:ring-2 focus:ring-garoupa" />
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-cyan-50 border border-cyan-200 flex items-start gap-2.5 text-xs text-garoupa">
+            <span class="text-base leading-none shrink-0">🔒</span>
+            <p><strong>Privacidade garantida:</strong> seus dados ficam salvos <strong>SOMENTE neste celular ou computador</strong>. O site não envia seu nome, telefone ou e-mail para ninguém.</p>
+          </div>
+
+          <button type="submit" class="w-full rounded-xl bg-garoupa hover:bg-cyan-900 text-white font-extrabold text-base shadow-md transition">
+            Começar Meu Teste Rápido (2 min) →
+          </button>
+        </form>
+
+        <div class="pt-4 border-t border-borda space-y-2.5 text-center">
+          <div class="text-xs font-semibold text-stone-500">Quer só testar ou apresentar para alguém agora?</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="ativarDemo('demo_endividado')" class="px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-arara border border-rose-200 text-xs font-bold transition">
+              Testar Demo: Endividado (🔒)
+            </button>
+            <button type="button" onclick="ativarDemo('demo_investidor')" class="px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-tartaruga border border-emerald-200 text-xs font-bold transition">
+              Testar Demo: Em Dia + Investidor (🔓)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ETAPA B: MINI TESTE (12 PERGUNTAS — UMA POR TELA) -->
+      <div id="ob-step-quiz" class="hidden card p-6 sm:p-8 space-y-6">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span id="quiz-bloco-lbl" class="text-garoupa uppercase tracking-wider">Realidade Financeira</span>
+            <span id="quiz-count-lbl" class="text-stone-500 tabular-nums">Pergunta 1 de 12</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-stone-200 overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-garoupa rounded-full transition-all duration-300" style="width: 8%"></div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h2 id="quiz-question" class="text-xl sm:text-2xl font-extrabold text-lobo leading-snug"></h2>
+          <p id="quiz-hint" class="text-xs text-stone-500">Toque na opção que mais combina com a sua realidade hoje.</p>
+        </div>
+
+        <div id="quiz-options" class="space-y-2.5"></div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" onclick="voltarPerguntaQuiz()" class="px-5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-bold transition">
+            ← Voltar
+          </button>
+          <span class="text-[11px] text-stone-400">Sem respostas certas ou erradas</span>
+        </div>
+      </div>
+
+      <!-- ETAPA C: RESULTADO PERSONALIZADO -->
+      <div id="ob-step-result" class="hidden card p-6 sm:p-8 space-y-6">
+        <div class="text-center space-y-2">
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-tartaruga text-xs font-extrabold uppercase">Seu Diagnóstico Pronto!</span>
+          <h2 class="text-2xl font-extrabold text-lobo">Olá, <span id="res-nome"></span>!</h2>
+          <p class="text-sm text-stone-600">Preparamos o seu painel sob medida para o seu momento.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl border-2 border-borda bg-papel/60 space-y-1">
+            <div class="text-[11px] font-bold uppercase text-stone-500">Sua Realidade Financeira</div>
+            <div id="res-faixa" class="text-lg font-extrabold text-lobo"></div>
+            <p id="res-faixa-desc" class="text-xs text-stone-600 leading-relaxed"></p>
+          </div>
+          <div class="p-4 rounded-2xl border-2 border-garoupa/40 bg-cyan-50 space-y-1">
+            <div class="text-[11px] font-bold uppercase text-garoupa">Seu Perfil de Investidor</div>
+            <div id="res-perfil" class="text-lg font-extrabold text-garoupa"></div>
+            <div id="res-pesos" class="text-xs font-bold text-stone-700 mt-1"></div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-base font-extrabold text-lobo">Seu roteiro de primeiros passos dentro do site:</h3>
+          <div id="res-passos" class="space-y-2"></div>
+        </div>
+
+        <button type="button" onclick="concluirOnboarding()" class="w-full rounded-xl bg-garoupa hover:bg-cyan-900 text-white font-extrabold text-base shadow-md transition">
+          Ir para o Meu Painel Agora →
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- SHELL PRINCIPAL DO APLICATIVO                                           -->
+  <!-- ======================================================================= -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row w-full max-w-full overflow-x-hidden">
+
+    <!-- BARRA LATERAL ESCURA (R$ 200 — #1f242b) -->
+    <aside id="sidebar" class="closed fixed top-0 left-0 h-[100dvh] flex flex-col border-r border-stone-800 shadow-2xl lg:shadow-none no-print">
+      <!-- Topo: Cartão do Usuário -->
+      <div class="p-4 border-b border-stone-800 space-y-3">
+        <div class="flex items-center justify-between lg:hidden">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Meu Real em Dia</span>
+          <button type="button" onclick="toggleMenu(false)" class="!min-h-[40px] !min-w-[40px] rounded-xl bg-stone-800 text-stone-200 flex items-center justify-center" aria-label="Fechar menu">✕</button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div id="sb-iniciais" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-garoupa via-tartaruga to-onca flex items-center justify-center font-extrabold text-white text-base shrink-0">MR</div>
+          <div class="min-w-0 flex-1">
+            <div id="sb-nome" class="font-extrabold text-sm text-white truncate">Meu Perfil</div>
+            <div id="sb-perfil-tag" class="text-[11px] text-stone-300 truncate">Moderado • Em Construção</div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span id="sb-lock-pill" class="flex-1 text-center px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-stone-800 text-amber-300">🔒 Bloqueado</span>
+          <button type="button" onclick="switchTab('tab-perfil')" class="!min-h-[34px] px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-[11px] font-semibold text-stone-200 transition">Editar</button>
+        </div>
+      </div>
+
+      <!-- Menu Vertical (7 Abas) -->
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+        <button type="button" onclick="switchTab('tab-guia')" id="nav-tab-guia" class="nav-btn w-full flex items-center gap-2.5 px-3.5 rounded-xl text-sm font-semibold transition bg-garoupa text-white">
+          <span>🏠</span><span class="truncate">Comece Aqui (Guia Fácil)</span>
+        </button>
+        <button type="button" onclick="switchTab('tab-org')" id="nav-tab-org" class="nav-btn w-full flex items-center gap-2.5 px-3.5 rounded-xl text-sm font-semibold transition text-stone-300 hover:bg-stone-800 hover:text-white">
+          <span>💵</span><span class="truncate">Organização &amp; Gasto Diário</span>
+        </button>
+        <button type="button" onclick="switchTab('tab-aportes')" id="nav-tab-aportes" class="nav-btn w-full flex items-center justify-between gap-2 px-3.5 rounded-xl text-sm font-semibold transition text-stone-300 hover:bg-stone-800 hover:text-white">
+          <span class="flex items-center gap-2.5 truncate"><span class="inv-emoji">🔒</span><span class="truncate">Aportes &amp; Projeção</span></span>
+        </button>
+        <button type="button" onclick="switchTab('tab-historico')" id="nav-tab-historico" class="nav-btn w-full flex items-center gap-2.5 px-3.5 rounded-xl text-sm font-semibold transition text-stone-300 hover:bg-stone-800 hover:text-white">
+          <span>📊</span><span class="truncate">Histórico &amp; Rendimentos</span>
+        </button>
+        <button type="button" onclick="switchTab('tab-radar')" id="nav-tab-radar" class="nav-btn w-full flex items-center gap-2.5 px-3.5 rounded-xl text-sm font-semibold transition text-stone-300 hover:bg-stone-800 hover:text-white">
+          <span>📰</span><span class="truncate">Radar, Bolsa &amp; Estudos</span>
+        </button>
+        <button type="button" onclick="switchTab('tab-memoria')" id="nav-tab-memoria" class="nav-btn w-full flex items-center justify-between gap-2 px-3.5 rounded-xl text-sm font-semibold transition text-stone-300 hover:bg-stone-800 hover:text-white">
+          <span class="flex items-center gap-2.5 truncate"><span>🧾</span><span class="truncate">Memória de Cálculo</span></span>
+          <span class="text-[9px] px-1.5 py-0.5 rounded bg-garoupa/40 text-cyan-200 font-bold">PDF</span>
+        </button>
+        <button type="button" onclick="switchTab('tab-perfil')" id="nav-tab-perfil" class="nav-btn w-full flex items-center gap-2.5 px-3.5 rounded-xl text-sm font-semibold transition text-stone-300 hover:bg-stone-800 hover:text-white">
+          <span>👤</span><span class="truncate">Meu Perfil &amp; Backup</span>
+        </button>
+      </nav>
+
+      <!-- Rodapé: Modos Demo -->
+      <div class="p-3.5 border-t border-stone-800 space-y-2 bg-black/25">
+        <div id="sb-demo-badge" class="hidden p-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-bold flex items-center justify-between">
+          <span>Modo Demo ativo</span>
+          <button type="button" onclick="sairDemo()" class="!min-h-0 underline hover:text-white">Sair</button>
+        </div>
+        <button type="button" onclick="ativarDemo('demo_endividado')" class="!min-h-[42px] w-full px-3 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-700/50 text-rose-200 text-[11px] font-bold text-left truncate">
+          Demo: Endividado (Bloqueado 🔒)
+        </button>
+        <button type="button" onclick="ativarDemo('demo_investidor')" class="!min-h-[42px] w-full px-3 rounded-xl bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-700/50 text-emerald-200 text-[11px] font-bold text-left truncate">
+          Demo: Em Dia + Investidor (🔓)
+        </button>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="flex-1 min-w-0 flex flex-col w-full">
+
+      <!-- Mobile Header -->
+      <header id="mobile-header" class="lg:hidden sticky top-0 z-30 bg-lobo text-white px-4 py-2 flex items-center justify-between shadow-md no-print">
+        <button type="button" onclick="toggleMenu(true)" class="!min-h-[44px] !min-w-[44px] rounded-xl bg-stone-800 flex items-center justify-center text-xl" aria-label="Abrir menu">☰</button>
+        <div class="font-extrabold text-sm">Meu Real em Dia</div>
+        <button type="button" onclick="sincronizarBCB(true)" class="!min-h-[44px] !min-w-[44px] rounded-xl bg-stone-800 flex items-center justify-center text-base" title="Atualizar Selic/IPCA">↻</button>
+      </header>
+
+      <!-- Barra de Status Compacta -->
+      <div id="status-bar" class="bg-white border-b border-borda px-3 sm:px-6 py-2.5 no-print">
+        <div class="scroll-x flex items-center gap-2 text-xs">
+          <div class="shrink-0 px-3 py-1 rounded-full bg-papel border border-borda">Hoje: <strong id="bar-hoje" class="tabular-nums">--/--/----</strong></div>
+          <div class="shrink-0 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200 text-garoupa">5º Dia Útil: <strong id="bar-quinto" class="tabular-nums">--/--</strong></div>
+          <div class="shrink-0 px-3 py-1 rounded-full bg-lobo text-white tabular-nums">Selic: <strong id="bar-selic" class="text-emerald-300">12,25%</strong> | IPCA: <strong id="bar-ipca" class="text-amber-300">4,50%</strong></div>
+          <div class="shrink-0 px-3 py-1 rounded-full bg-papel border border-borda tabular-nums">Dólar: <strong id="bar-usd">R$ 5,85</strong></div>
+          <span id="bar-source" class="shrink-0 px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 text-[11px] font-semibold">Referência</span>
+        </div>
+      </div>
+
+      <!-- Conteúdo -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+
+        <!-- ================================================================= -->
+        <!-- ABA 1: 🏠 COMECE AQUI (GUIA FÁCIL)                                -->
+        <!-- ================================================================= -->
+        <section id="tab-guia" class="tab-panel space-y-6">
+          <div class="card p-6 bg-gradient-to-br from-lobo to-garoupa text-white border-0 space-y-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-bold">Bem-vindo(a), <span id="guia-nome-user"></span>!</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold">Comece Aqui — Guia Fácil</h1>
+            <p class="text-sm text-stone-100/90 max-w-2xl">Feito para qualquer pessoa entender em poucos minutos como organizar seu dinheiro do dia a dia, fugir de juros altos e começar a investir com segurança.</p>
+          </div>
+
+          <!-- Checklist Dinâmico -->
+          <div class="card p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg font-extrabold text-lobo">Seu Checklist de Primeiros Passos</h2>
+              <span id="check-progress-lbl" class="px-3 py-1 rounded-full bg-cyan-50 text-garoupa text-xs font-extrabold tabular-nums">1 / 6 concluídos</span>
+            </div>
+            <div id="guia-checklist" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- Guia Ilustrado em Sanfona -->
+          <div class="card p-5 sm:p-6 space-y-3">
+            <h2 class="text-lg font-extrabold text-lobo">Como preencher seus dados de pagamento e funcionalidades</h2>
+            <div class="space-y-2.5">
+              <details class="rounded-xl border border-borda bg-papel/50 p-4" open>
+                <summary class="flex items-center justify-between font-bold text-sm text-garoupa">
+                  <span>1. O que colocar como Renda? (Salário líquido x VA/VR)</span><span class="chev transition-transform">▾</span>
+                </summary>
+                <p class="text-xs text-stone-700 mt-2 leading-relaxed">Use sempre o <strong>salário líquido</strong> (o valor que cai de verdade na sua conta, já descontado INSS). Coloque também bolsa, comissão, aposentadoria ou bicos. Se receber <strong>Vale Alimentação ou Refeição (VA/VR)</strong>, marque a caixinha <em>"É benefício VA/VR"</em> — assim ele fica separado e não engana o seu limite para pagar boletos.</p>
+              </details>
+              <details class="rounded-xl border border-borda bg-papel/50 p-4">
+                <summary class="flex items-center justify-between font-bold text-sm text-tartaruga">
+                  <span>2. O que são Despesas Fixas e como usar o botão "Pago"?</span><span class="chev transition-transform">▾</span>
+                </summary>
+                <p class="text-xs text-stone-700 mt-2 leading-relaxed">São contas que todo mês se repetem: aluguel, água, luz, internet, faculdade, plano de saúde ou remédio contínuo. Conforme você pagar no banco, toque na caixinha <strong>Pago</strong> ao lado da conta para acompanhar o que já saiu e o que ainda falta vencer.</p>
+              </details>
+              <details class="rounded-xl border border-borda bg-papel/50 p-4">
+                <summary class="flex items-center justify-between font-bold text-sm text-arara">
+                  <span>3. Como cadastrar Dívidas? (Método Avalanche)</span><span class="chev transition-transform">▾</span>
+                </summary>
+                <p class="text-xs text-stone-700 mt-2 leading-relaxed">Cadastre parcelas de cartão atrasado, empréstimo ou financiamento informando a <strong>parcela mensal</strong> e os <strong>juros % ao mês</strong>. O site ordena automaticamente do maior juro para o menor e coloca o selo <em>"Prioridade nº 1"</em> — isso se chama método <strong>Avalanche</strong> (atacar primeiro a dívida que cresce mais rápido).</p>
+              </details>
+              <details class="rounded-xl border border-borda bg-papel/50 p-4">
+                <summary class="flex items-center justify-between font-bold text-sm text-garca">
+                  <span>4. Como lançar Despesas Variáveis (gastos do dia a dia)?</span><span class="chev transition-transform">▾</span>
+                </summary>
+                <p class="text-xs text-stone-700 mt-2 leading-relaxed">Cafezinho, lanche, Uber, farmácia, mercado e Pix do dia a dia. Se você pagou usando o cartão de vale-alimentação ou refeição, marque <strong>"Pago no VA/VR"</strong> para descontar do benefício e não do seu dinheiro livre.</p>
+              </details>
+              <details class="rounded-xl border border-borda bg-papel/50 p-4">
+                <summary class="flex items-center justify-between font-bold text-sm text-onca">
+                  <span>5. Como funciona o valor "Quanto posso gastar por dia"?</span><span class="chev transition-transform">▾</span>
+                </summary>
+                <p class="text-xs text-stone-700 mt-2 leading-relaxed">É uma conta simples: <em>Renda Livre − Fixas − Dívidas − Gastos Variáveis = Sobra</em>. Exemplo: se sobraram <strong>R$ 600</strong> e faltam <strong>20 dias</strong> para acabar o mês, você pode gastar <strong>R$ 30,00 por dia</strong> sem ficar no vermelho.</p>
+              </details>
+              <details class="rounded-xl border border-borda bg-papel/50 p-4">
+                <summary class="flex items-center justify-between font-bold text-sm text-lobo">
+                  <span>6. Como funciona o Cadeado dos Investimentos e o Backup?</span><span class="chev transition-transform">▾</span>
+                </summary>
+                <p class="text-xs text-stone-700 mt-2 leading-relaxed">O cadeado é uma proteção amigável: investir enquanto paga juros altos no cartão costuma dar prejuízo. Quando suas contas fecham positivas, ele abre sozinho (ou você pode desbloquear manualmente para estudar). Seus dados ficam salvos neste navegador — use <strong>Baixar Backup</strong> na aba <em>Meu Perfil</em> de vez em quando. No celular, toque em <em>Adicionar à tela inicial</em> para usar como aplicativo.</p>
+              </details>
+            </div>
+          </div>
+
+          <!-- Dicionário de Bolso -->
+          <div class="card p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h2 class="text-lg font-extrabold text-lobo">Dicionário de Bolso (Sem "economês")</h2>
+              <input id="dict-search" type="text" oninput="renderDicionario()" placeholder="Pesquisar termo (ex.: Selic, IR...)" class="px-3.5 rounded-xl border border-borda bg-papel/40 sm:w-64" />
+            </div>
+            <div id="dict-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ABA 2: 💵 ORGANIZAÇÃO & GASTO DIÁRIO                              -->
+        <!-- ================================================================= -->
+        <section id="tab-org" class="tab-panel hidden space-y-6">
+          <details class="card p-4 bg-cyan-50/70 border-cyan-200">
+            <summary class="text-sm font-bold text-garoupa flex justify-between"><span>💡 Como preencher esta tela?</span><span class="chev transition-transform">▾</span></summary>
+            <p class="text-xs text-stone-700 mt-2">Cadastre primeiro o que você recebe (salário líquido e VA/VR), depois suas contas fixas, dívidas (se houver) e gastos do dia a dia. O card azul/verde/vermelho calcula automaticamente quanto você pode gastar por dia.</p>
+          </details>
+
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-extrabold text-lobo">Organização &amp; Gasto Diário</h1>
+              <p class="text-sm text-stone-600">Descubra para onde seu dinheiro vai e qual é seu limite diário seguro.</p>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+              <button type="button" id="btn-carregar-ex" onclick="carregarExemploIniciante()" class="hidden px-4 rounded-xl bg-amber-100 hover:bg-amber-200 text-onca text-xs font-bold border border-amber-300">Carregar valores de exemplo</button>
+              <div class="flex bg-white border border-borda rounded-xl p-1">
+                <button type="button" id="btn-dias-rest" onclick="setBaseDias('restantes')" class="!min-h-[38px] px-3 rounded-lg text-xs font-bold bg-garoupa text-white">Dias restantes</button>
+                <button type="button" id="btn-dias-30" onclick="setBaseDias('30dias')" class="!min-h-[38px] px-3 rounded-lg text-xs font-bold text-stone-600">Média 30 dias</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD HERÓI: QUANTO POSSO GASTAR HOJE -->
+          <div id="hero-card" class="rounded-2xl p-6 text-white shadow-lg bg-garoupa">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+              <div class="lg:col-span-7 space-y-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="hero-badge" class="px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold uppercase">Limite Diário Seguro</span>
+                  <span id="hero-base-lbl" class="text-xs text-white/85 tabular-nums"></span>
+                </div>
+                <div id="hero-label" class="text-sm font-semibold text-white/90">Quanto posso gastar livremente hoje:</div>
+                <div id="hero-val" class="text-4xl sm:text-5xl font-extrabold tabular-nums">R$ 0,00</div>
+                <p id="hero-msg" class="text-xs text-white/90 leading-relaxed max-w-xl"></p>
+                <div class="pt-1">
+                  <button type="button" id="hero-lock-btn" onclick="acaoBotaoLockHero()" class="px-4 rounded-xl bg-black/25 hover:bg-black/35 border border-white/25 text-xs font-bold text-white transition">
+                    🔒 / 🔓 Status dos Investimentos
+                  </button>
+                </div>
+              </div>
+              <div class="lg:col-span-5 grid grid-cols-2 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-black/20 border border-white/15">
+                  <div class="text-white/75">Limite Semanal</div>
+                  <div id="hero-sem" class="text-lg font-extrabold mt-1 tabular-nums">R$ 0,00</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-black/20 border border-white/15">
+                  <div class="text-white/75">Sobra Mensal Prev.</div>
+                  <div id="hero-sobra" class="text-lg font-extrabold mt-1 tabular-nums">R$ 0,00</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-mico/40 border border-amber-300/30">
+                  <div class="text-amber-100">VA/VR por dia</div>
+                  <div id="hero-va" class="text-lg font-extrabold text-amber-100 mt-1 tabular-nums">R$ 0,00</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-black/20 border border-white/15">
+                  <div class="text-white/75">Fixas Pagas / A Pagar</div>
+                  <div id="hero-pagas" class="text-base font-extrabold mt-1 tabular-nums">0 / 0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cadastros -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <!-- Rendas -->
+            <div class="xl:col-span-5 card p-5 space-y-4">
+              <h2 class="text-base font-extrabold text-garoupa">1. Entradas (Rendas)</h2>
+              <form onsubmit="addRenda(event)" class="space-y-2.5">
+                <input id="r-desc" type="text" required placeholder="Ex.: Salário líquido, Bolsa, VA..." class="w-full px-3.5 rounded-xl border border-borda bg-papel/40" />
+                <div class="grid grid-cols-2 gap-2.5">
+                  <input id="r-val" type="number" step="0.01" min="0.01" required placeholder="Valor R$" class="px-3.5 rounded-xl border border-borda bg-papel/40 tabular-nums" />
+                  <input id="r-dia" type="number" min="1" max="31" value="5" placeholder="Dia receb." class="px-3.5 rounded-xl border border-borda bg-papel/40 tabular-nums" />
+                </div>
+                <label class="flex items-center gap-2 text-xs font-semibold text-mico cursor-pointer">
+                  <input id="r-va" type="checkbox" />
+                  <span>É benefício VA/VR (Vale Alimentação / Refeição)</span>
+                </label>
+                <button type="submit" class="w-full rounded-xl bg-garoupa hover:bg-cyan-900 text-white text-sm font-bold">Adicionar Renda</button>
+              </form>
+              <div id="lista-rendas" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            </div>
+
+            <!-- Saídas -->
+            <div class="xl:col-span-7 card p-5 space-y-4">
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="stab-fixas" onclick="switchSaida('fixas')" class="px-4 rounded-xl text-xs font-bold bg-tartaruga text-white">Fixas (R$ 2)</button>
+                <button type="button" id="stab-dividas" onclick="switchSaida('dividas')" class="px-4 rounded-xl text-xs font-bold bg-stone-100 text-stone-700">Dívidas (R$ 10)</button>
+                <button type="button" id="stab-variaveis" onclick="switchSaida('variaveis')" class="px-4 rounded-xl text-xs font-bold bg-stone-100 text-stone-700">Variáveis (R$ 5)</button>
+              </div>
+
+              <!-- Fixas -->
+              <div id="sp-fixas" class="saida-p space-y-3">
+                <form onsubmit="addFixa(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <input id="f-desc" type="text" required placeholder="Ex.: Aluguel, Luz, Internet" class="sm:col-span-5 px-3 rounded-xl border border-borda bg-papel/40" />
+                  <input id="f-val" type="number" step="0.01" min="0.01" required placeholder="R$" class="sm:col-span-3 px-3 rounded-xl border border-borda bg-papel/40 tabular-nums" />
+                  <input id="f-venc" type="number" min="1" max="31" value="10" placeholder="Venc." class="sm:col-span-2 px-3 rounded-xl border border-borda bg-papel/40 tabular-nums" />
+                  <button type="submit" class="sm:col-span-2 rounded-xl bg-tartaruga text-white text-xs font-bold">+</button>
+                </form>
+                <div id="lista-fixas" class="space-y-2 max-h-60 overflow-y-auto"></div>
+              </div>
+
+              <!-- Dívidas -->
+              <div id="sp-dividas" class="saida-p hidden space-y-3">
+                <form onsubmit="addDivida(event)" class="space-y-2">
+                  <input id="d-desc" type="text" required placeholder="Ex.: Cartão atrasado, Empréstimo" class="w-full px-3 rounded-xl border border-borda bg-papel/40" />
+                  <div class="grid grid-cols-3 gap-2">
+                    <input id="d-parc" type="number" step="0.01" min="0.01" required placeholder="Parcela R$" class="px-3 rounded-xl border border-borda bg-papel/40 tabular-nums" />
+                    <input id="d-total" type="number" step="0.01" min="0" placeholder="Total dev." class="px-3 rounded-xl border border-borda bg-papel/40 tabular-nums" />
+                    <input id="d-juros" type="number" step="0.1" min="0" value="8" placeholder="Juros %/m" class="px-3 rounded-xl border border-borda bg-papel/40 tabular-nums" />
+                  </div>
+                  <button type="submit" class="w-full rounded-xl bg-arara text-white text-xs font-bold">Adicionar Dívida (ordena por Avalanche)</button>
+                </form>
+                <div id="lista-dividas" class="space-y-2 max-h-60 overflow-y-auto"></div>
+              </div>
+
+              <!-- Variáveis -->
+              <div id="sp-variaveis" class="saida-p hidden space-y-3">
+                <form onsubmit="addVariavel(event)" class="space-y-2">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input id="v-desc" type="text" required placeholder="Ex.: Mercado, Uber, Café" class="px-3 rounded-xl border border-borda bg-papel/40" />
+                    <input id="v-val" type="number" step="0.01" min="0.01" required placeholder="Valor R$" class="px-3 rounded-xl border border-borda bg-papel/40 tabular-nums" />
+                    <input id="v-data" type="date" class="px-3 rounded-xl border border-borda bg-papel/40" />
+                  </div>
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <label class="flex items-center gap-2 text-xs font-semibold text-mico cursor-pointer">
+                      <input id="v-va" type="checkbox" /><span>Pago no VA/VR (desconta do vale)</span>
+                    </label>
+                    <button type="submit" class="px-6 rounded-xl bg-garca text-white text-xs font-bold">Lançar Gasto</button>
+                  </div>
+                </form>
+                <div id="lista-variaveis" class="space-y-2 max-h-60 overflow-y-auto"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Regra 50 / 30 / 20 (SVG Puro) -->
+          <div class="card p-5 sm:p-6 space-y-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-lobo">Sua Regra 50 / 30 / 20</h2>
+              <p class="text-xs text-stone-500">Comparação simples entre o seu mês atual e uma referência equilibrada.</p>
+            </div>
+            <div id="regra-503020-box" class="space-y-4"></div>
+          </div>
+        </section>
+
+        <!-- TELA DE BLOQUEIO EDUCATIVO -->
+        <section id="lock-screen" class="hidden card p-6 sm:p-10 max-w-xl mx-auto text-center space-y-4 border-2 border-arara/30">
+          <div class="text-5xl">🔒</div>
+          <h2 class="text-2xl font-extrabold text-lobo">Equilibre suas contas antes de investir</h2>
+          <p id="lock-msg" class="text-sm text-stone-600 leading-relaxed"></p>
+          <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+            <button type="button" onclick="switchTab('tab-org')" class="px-6 rounded-xl bg-garoupa text-white font-bold text-sm">Ir para Organização Diária</button>
+            <button type="button" onclick="desbloquearManual()" class="px-5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold border border-stone-300">Desbloquear manualmente para explorar/auditar</button>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ABA 3: 💰 APORTES & PROJEÇÃO                                      -->
+        <!-- ================================================================= -->
+        <section id="tab-aportes" class="tab-panel hidden space-y-6">
+          <details class="card p-4 bg-cyan-50/70 border-cyan-200">
+            <summary class="text-sm font-bold text-garoupa flex justify-between"><span>💡 Como preencher esta tela?</span><span class="chev transition-transform">▾</span></summary>
+            <p class="text-xs text-stone-700 mt-2">Digite quanto quer investir (ou toque num atalho) e o site divide automaticamente conforme o seu perfil do teste. Se você recebeu cupom de debênture ou dividendo, escolha a origem <strong>Reinvestimento</strong> para não contar duas vezes.</p>
+          </details>
+
+          <div id="banner-caixa" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs text-emerald-950">
+              <strong class="text-sm text-tartaruga">Você tem <span id="banner-caixa-val" class="tabular-nums">R$ 0,00</span> no Caixa de Proventos!</strong>
+              <p>Pronto para reinvestir sem aumentar o Total Tirado do Bolso.</p>
+            </div>
+            <button type="button" onclick="preencherReinv()" class="px-5 rounded-xl bg-tartaruga text-white text-xs font-extrabold">♻️ Reinvestir agora</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="card p-4 border-l-4 border-l-garoupa"><div class="text-xs text-stone-500">Total do Bolso</div><div id="kpi-bolso" class="text-2xl font-extrabold tabular-nums mt-1">R$ 0,00</div></div>
+            <div class="card p-4 border-l-4 border-l-tartaruga"><div class="text-xs text-stone-500">Patrimônio Total</div><div id="kpi-pat" class="text-2xl font-extrabold text-tartaruga tabular-nums mt-1">R$ 0,00</div></div>
+            <div class="card p-4 border-l-4 border-l-onca"><div class="text-xs text-stone-500">Caixa de Proventos</div><div id="kpi-caixa" class="text-2xl font-extrabold text-onca tabular-nums mt-1">R$ 0,00</div></div>
+            <div class="card p-4 border-l-4 border-l-garca"><div class="text-xs text-stone-500">Renda Passiva/mês</div><div id="kpi-rp" class="text-2xl font-extrabold text-garca tabular-nums mt-1">R$ 0,00</div></div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <div class="card p-5 space-y-4">
+              <h2 class="text-lg font-extrabold text-lobo">Rateio Automático</h2>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="atalhoAp(400,'Bolsa / Renda Nova')" class="px-3.5 rounded-xl bg-cyan-50 text-garoupa border border-cyan-200 text-xs font-bold">Bolsa R$ 400</button>
+                <button type="button" onclick="atalhoAp(200,'Extra / Renda Nova')" class="px-3.5 rounded-xl bg-amber-50 text-onca border border-amber-200 text-xs font-bold">Extra R$ 200</button>
+                <button type="button" onclick="atalhoAp(500,'Salário / Renda Nova')" class="px-3.5 rounded-xl bg-emerald-50 text-tartaruga border border-emerald-200 text-xs font-bold">Salário R$ 500</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <input id="ap-val" type="number" step="0.01" value="400" oninput="renderRateio()" class="px-3 rounded-xl border border-borda font-bold tabular-nums" />
+                <input id="ap-data" type="date" class="px-3 rounded-xl border border-borda" />
+              </div>
+              <select id="ap-origem" onchange="renderRateio()" class="w-full px-3 rounded-xl border border-borda bg-white text-xs font-bold">
+                <option value="Renda Nova (Salário/Bolsa/Extra)">Renda Nova (Salário / Bolsa / Extra)</option>
+                <option value="Reinvestimento (Caixa de Proventos)">♻️ Reinvestimento (Caixa de Proventos)</option>
+              </select>
+              <div id="rateio-rows" class="divide-y divide-borda border border-borda rounded-xl overflow-hidden text-xs"></div>
+              <button type="button" onclick="salvarRateio()" class="w-full rounded-xl bg-garoupa hover:bg-cyan-900 text-white font-bold text-sm">Salvar Rateio no Histórico</button>
+            </div>
+
+            <div class="card p-5 space-y-4">
+              <h2 class="text-lg font-extrabold text-lobo">Simulador de Juros Compostos</h2>
+              <div class="grid grid-cols-3 gap-2">
+                <div><label class="text-[11px] text-stone-500">Aporte/mês</label><input id="sim-pmt" type="number" value="400" oninput="renderSim()" class="w-full px-2.5 rounded-xl border border-borda font-bold tabular-nums" /></div>
+                <div><label class="text-[11px] text-stone-500">Taxa % a.a.</label><input id="sim-tx" type="number" step="0.5" value="10.5" oninput="renderSim()" class="w-full px-2.5 rounded-xl border border-borda font-bold tabular-nums" /></div>
+                <div><label class="text-[11px] text-stone-500">Anos</label><input id="sim-anos" type="number" value="7" min="1" max="20" oninput="renderSim()" class="w-full px-2.5 rounded-xl border border-borda font-bold tabular-nums" /></div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-tartaruga font-semibold">Final</div><strong id="sim-fv" class="tabular-nums text-sm">R$ 0</strong></div>
+                <div class="p-2.5 rounded-xl bg-cyan-50 border border-cyan-200"><div class="text-garoupa font-semibold">Juros</div><strong id="sim-jr" class="tabular-nums text-sm">R$ 0</strong></div>
+                <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200"><div class="text-onca font-semibold">Renda/mês</div><strong id="sim-rm" class="tabular-nums text-sm">R$ 0</strong></div>
+              </div>
+              <div id="sim-svg-box" class="w-full h-52"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ABA 4: 📊 HISTÓRICO & RENDIMENTOS                                 -->
+        <!-- ================================================================= -->
+        <section id="tab-historico" class="tab-panel hidden space-y-6">
+          <details class="card p-4 bg-cyan-50/70 border-cyan-200">
+            <summary class="text-sm font-bold text-garoupa flex justify-between"><span>💡 Como preencher esta tela?</span><span class="chev transition-transform">▾</span></summary>
+            <p class="text-xs text-stone-700 mt-2">Ao lançar uma <strong>Debênture Incentivada</strong>, a caixinha <em>"Ativo paga cupom periódico na conta"</em> é marcada automaticamente para evitar juros duplicados. Registre cupons e dividendos no card verde ao lado.</p>
+          </details>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <form onsubmit="salvarAporteManual(event)" class="card p-5 space-y-3">
+              <h2 class="text-base font-extrabold text-lobo">+ Lançar Aporte Manual</h2>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="hm-data" type="date" required class="px-3 rounded-xl border border-borda" />
+                <select id="hm-tipo" onchange="onHmTipo()" class="px-2.5 rounded-xl border border-borda bg-white text-xs font-bold">
+                  <option value="CDB_DI">CDB 100% CDI</option>
+                  <option value="SELIC">Tesouro Selic</option>
+                  <option value="IPCA">Tesouro IPCA+</option>
+                  <option value="DEBENTURE">Debênture Incentivada</option>
+                  <option value="ACAO">Ação B3</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="hm-ativo" type="text" required placeholder="Nome ou Ticker" class="px-3 rounded-xl border border-borda" />
+                <input id="hm-val" type="number" step="0.01" min="0.01" required placeholder="Valor R$" class="px-3 rounded-xl border border-borda tabular-nums" />
+              </div>
+              <select id="hm-orig" class="w-full px-3 rounded-xl border border-borda bg-white text-xs font-bold">
+                <option value="Renda Nova (Salário/Bolsa/Extra)">Renda Nova (Salário / Bolsa / Extra)</option>
+                <option value="Reinvestimento (Caixa de Proventos)">♻️ Reinvestimento (Caixa de Proventos)</option>
+              </select>
+              <label class="flex items-start gap-2 text-xs text-onca font-semibold cursor-pointer p-2 rounded-xl bg-amber-50 border border-amber-200">
+                <input id="hm-cupom" type="checkbox" class="mt-0.5 shrink-0" />
+                <span>Ativo paga cupom periódico na conta (evita juros compostos duplicados)</span>
+              </label>
+              <button type="submit" class="w-full rounded-xl bg-garoupa text-white font-bold text-sm">Salvar Aporte</button>
+            </form>
+
+            <form onsubmit="salvarProvento(event)" class="card p-5 space-y-3">
+              <h2 class="text-base font-extrabold text-tartaruga">+ Registrar Cupom / Dividendo / JCP</h2>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="pv-data" type="date" required class="px-3 rounded-xl border border-borda" />
+                <select id="pv-tipo" class="px-2.5 rounded-xl border border-borda bg-white text-xs font-bold">
+                  <option value="Cupom de Debênture Incentivada">Cupom de Debênture (Isento)</option>
+                  <option value="Dividendo">Dividendo (Isento)</option>
+                  <option value="JCP">JCP (-15% IR)</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="pv-ativo" type="text" required placeholder="Ativo pagador" class="px-3 rounded-xl border border-borda" />
+                <input id="pv-val" type="number" step="0.01" min="0.01" required placeholder="Bruto R$" class="px-3 rounded-xl border border-borda tabular-nums" />
+              </div>
+              <button type="submit" class="w-full rounded-xl bg-tartaruga text-white font-bold text-sm">Creditar no Caixa de Proventos</button>
+            </form>
+          </div>
+
+          <div class="card p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base font-extrabold text-lobo">Aportes &amp; Rendimento Automático (Base 252)</h2>
+              <button type="button" onclick="exportarCSV()" class="!min-h-[40px] px-4 rounded-xl bg-lobo text-white text-xs font-bold">Exportar CSV</button>
+            </div>
+            <div class="scroll-x rounded-xl border border-borda">
+              <table class="w-full text-left text-xs min-w-[680px] tabular-nums">
+                <thead class="bg-papel text-stone-600 uppercase text-[10px]">
+                  <tr><th class="px-3 py-3">Data</th><th class="px-3 py-3">Origem</th><th class="px-3 py-3">Ativo</th><th class="px-3 py-3 text-right">Aplicado</th><th class="px-3 py-3 text-right">Rend. Líq.</th><th class="px-3 py-3 text-right">Atual</th><th class="px-3 py-3 text-center">Del</th></tr>
+                </thead>
+                <tbody id="tb-aportes" class="divide-y divide-borda"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card p-5 space-y-3">
+            <h2 class="text-base font-extrabold text-lobo">Proventos &amp; Cupons Recebidos</h2>
+            <div class="scroll-x rounded-xl border border-borda">
+              <table class="w-full text-left text-xs min-w-[500px] tabular-nums">
+                <thead class="bg-papel text-stone-600 uppercase text-[10px]">
+                  <tr><th class="px-3 py-3">Data</th><th class="px-3 py-3">Ativo</th><th class="px-3 py-3">Tipo</th><th class="px-3 py-3 text-right">Líquido</th><th class="px-3 py-3 text-center">Del</th></tr>
+                </thead>
+                <tbody id="tb-proventos" class="divide-y divide-borda"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ABA 5: 📰 RADAR, BOLSA & ESTUDOS                                  -->
+        <!-- ================================================================= -->
+        <section id="tab-radar" class="tab-panel hidden space-y-6">
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-onca font-semibold">
+            Aviso educativo: os exemplos abaixo servem apenas para estudo de setores previsíveis (bancos, energia, saneamento e renda fixa) — não são recomendação de compra.
+          </div>
+
+          <div id="radar-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <div class="xl:col-span-7 card p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-extrabold text-lobo">Notícias de Economia</h2>
+                <button type="button" onclick="carregarNoticias(true)" class="!min-h-[38px] px-3 rounded-xl bg-papel border border-borda text-xs font-bold">Atualizar</button>
+              </div>
+              <input id="news-q" type="text" oninput="renderNoticias()" placeholder="Filtrar: Selic, dividendos, Tesouro, inflação..." class="w-full px-3.5 rounded-xl border border-borda" />
+              <div id="news-box" class="space-y-2.5 max-h-96 overflow-y-auto"></div>
+            </div>
+            <div class="xl:col-span-5 card p-5 space-y-3">
+              <h2 class="text-base font-extrabold text-lobo">Diário de Estudos</h2>
+              <form onsubmit="addEstudo(event)" class="space-y-2">
+                <input id="es-tit" type="text" required placeholder="O que você estudou hoje?" class="w-full px-3 rounded-xl border border-borda" />
+                <textarea id="es-txt" rows="2" required placeholder="Resumo em 1 ou 2 frases..." class="w-full p-3 rounded-xl border border-borda"></textarea>
+                <button type="submit" class="w-full rounded-xl bg-lobo text-white text-xs font-bold">Salvar Anotação</button>
+              </form>
+              <div id="estudos-box" class="space-y-2 max-h-60 overflow-y-auto pt-2 border-t border-borda"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ABA 6: 🧾 MEMÓRIA DE CÁLCULO (AUDITORIA)                          -->
+        <!-- ================================================================= -->
+        <section id="tab-memoria" class="tab-panel hidden space-y-6">
+          <div class="card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-cyan-100 text-garoupa text-xs font-bold">Auditoria Contábil</span>
+              <h1 class="text-2xl font-extrabold text-lobo mt-1">Memória de Cálculo</h1>
+              <p id="mem-meta" class="text-xs text-stone-500"></p>
+            </div>
+            <button type="button" onclick="window.print()" class="no-print px-5 rounded-xl bg-lobo hover:bg-stone-800 text-white text-sm font-bold">🖨️ Imprimir / Salvar Relatório PDF</button>
+          </div>
+
+          <div class="card p-6 space-y-4">
+            <div id="mem-status" class="p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-tartaruga font-extrabold text-sm"></div>
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 text-xs tabular-nums">
+              <div class="p-3 rounded-xl bg-papel border border-borda"><div>(A) Total do Bolso</div><strong id="m-a" class="text-base">R$ 0,00</strong></div>
+              <div class="p-3 rounded-xl bg-papel border border-borda"><div>(B) Rend. Auto Líq.</div><strong id="m-b" class="text-base text-tartaruga">R$ 0,00</strong></div>
+              <div class="p-3 rounded-xl bg-papel border border-borda"><div>(C) Proventos Líq.</div><strong id="m-c" class="text-base text-garoupa">R$ 0,00</strong></div>
+              <div class="p-3 rounded-xl bg-papel border border-borda"><div>(D) Reinvestimentos</div><strong id="m-d" class="text-base text-onca">R$ 0,00</strong></div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><div>(E) Caixa = C − D</div><strong id="m-e" class="text-base text-onca">R$ 0,00</strong></div>
+              <div class="p-3 rounded-xl bg-cyan-50 border border-cyan-200"><div>(F) Principal = A + D</div><strong id="m-f" class="text-base text-garoupa">R$ 0,00</strong></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs tabular-nums">
+              <div class="p-3 rounded-xl bg-stone-50 border border-borda"><strong>PROVA 1 (A+B+C):</strong> <span id="m-p1" class="font-extrabold"></span></div>
+              <div class="p-3 rounded-xl bg-stone-50 border border-borda"><strong>PROVA 2 ((F+B)+E):</strong> <span id="m-p2" class="font-extrabold"></span></div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><strong>Diferença (Δ):</strong> <span id="m-delta" class="font-extrabold text-tartaruga"></span></div>
+            </div>
+          </div>
+
+          <div class="card p-6 space-y-3">
+            <h2 class="text-base font-extrabold text-lobo">Partidas Dobradas — Exemplo Debênture + Cupom + Reinvestimento</h2>
+            <div class="scroll-x rounded-xl border border-borda">
+              <table class="w-full text-left text-xs min-w-[540px]">
+                <thead class="bg-papel text-stone-600 uppercase text-[10px]"><tr><th class="px-3 py-2">Evento</th><th class="px-3 py-2">Débito</th><th class="px-3 py-2">Crédito</th><th class="px-3 py-2 text-right">Valor</th></tr></thead>
+                <tbody class="divide-y divide-borda tabular-nums">
+                  <tr><td class="px-3 py-2">1. Compra Debênture</td><td class="px-3 py-2">Ativo: Debênture</td><td class="px-3 py-2">PL: Total do Bolso</td><td class="px-3 py-2 text-right">R$ 1.000,00</td></tr>
+                  <tr><td class="px-3 py-2">2. Cupom Semestral</td><td class="px-3 py-2">Ativo: Caixa de Proventos</td><td class="px-3 py-2">Receita: Proventos</td><td class="px-3 py-2 text-right">R$ 100,00</td></tr>
+                  <tr><td class="px-3 py-2">3. Reinvestimento TAEE11</td><td class="px-3 py-2">Ativo: Ações (TAEE11)</td><td class="px-3 py-2">Ativo: Caixa de Proventos</td><td class="px-3 py-2 text-right">R$ 100,00</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card p-6 space-y-3">
+            <h2 class="text-base font-extrabold text-lobo">Calculadora de Bancada (Teste de Fórmulas)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <input id="bc-vp" type="number" value="1000" oninput="renderBancada()" class="px-3 rounded-xl border border-borda font-bold tabular-nums" />
+              <input id="bc-ini" type="date" value="2026-01-05" onchange="renderBancada()" class="px-3 rounded-xl border border-borda" />
+              <input id="bc-fim" type="date" onchange="renderBancada()" class="px-3 rounded-xl border border-borda" />
+              <select id="bc-tipo" onchange="renderBancada()" class="px-3 rounded-xl border border-borda bg-white text-xs font-bold">
+                <option value="CDB_DI">CDB 100% CDI</option><option value="IPCA">Tesouro IPCA+</option><option value="DEBENTURE">Debênture Incentivada</option>
+              </select>
+            </div>
+            <div id="bc-out" class="p-4 rounded-xl bg-papel border border-borda font-mono text-xs space-y-1"></div>
+          </div>
+
+          <div class="card p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-lobo">Feriados Nacionais (Páscoa de Meeus + Fixos)</h2>
+              <select id="fer-ano" onchange="renderFeriados()" class="px-3 rounded-xl border border-borda bg-white font-bold">
+                <option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option>
+              </select>
+            </div>
+            <div id="fer-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ABA 7: 👤 MEU PERFIL & BACKUP                                     -->
+        <!-- ================================================================= -->
+        <section id="tab-perfil" class="tab-panel hidden space-y-6">
+          <div class="card p-6 space-y-4 max-w-2xl">
+            <h1 class="text-2xl font-extrabold text-lobo">Meu Perfil &amp; Backup</h1>
+            <form onsubmit="salvarPerfilEdicao(event)" class="space-y-3">
+              <div><label class="text-xs font-bold text-stone-600">Nome</label><input id="pf-nome" type="text" required class="w-full px-3.5 rounded-xl border border-borda" /></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="text-xs font-bold text-stone-600">Telefone / WhatsApp</label><input id="pf-tel" type="tel" maxlength="15" oninput="aplicarMascaraTelefone(this)" required class="w-full px-3.5 rounded-xl border border-borda tabular-nums" /></div>
+                <div><label class="text-xs font-bold text-stone-600">E-mail</label><input id="pf-email" type="email" required class="w-full px-3.5 rounded-xl border border-borda" /></div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div><label class="text-xs font-bold text-stone-600">Reserva %</label><input id="pf-res" type="number" required class="w-full px-3 rounded-xl border border-borda tabular-nums" /></div>
+                <div><label class="text-xs font-bold text-stone-600">Inflação %</label><input id="pf-inf" type="number" required class="w-full px-3 rounded-xl border border-borda tabular-nums" /></div>
+                <div><label class="text-xs font-bold text-stone-600">Dividendos %</label><input id="pf-div" type="number" required class="w-full px-3 rounded-xl border border-borda tabular-nums" /></div>
+              </div>
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button type="submit" class="px-6 rounded-xl bg-garoupa text-white font-bold text-sm">Salvar Alterações</button>
+                <button type="button" onclick="refazerTeste()" class="px-5 rounded-xl bg-amber-100 text-onca border border-amber-300 font-bold text-sm">Refazer Teste (12 perguntas)</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card p-6 space-y-4 max-w-2xl">
+            <h2 class="text-lg font-extrabold text-lobo">Backup &amp; Segurança dos Dados</h2>
+            <p class="text-xs text-stone-600">Seus dados ficam salvos apenas neste navegador. Exporte um backup em arquivo JSON para guardar com segurança.</p>
+            <div class="flex flex-wrap gap-3">
+              <button type="button" onclick="exportarJSON()" class="px-5 rounded-xl bg-lobo text-white text-xs font-bold">Baixar Backup (.json)</button>
+              <label class="min-h-[48px] px-5 rounded-xl bg-papel border border-borda text-xs font-bold flex items-center cursor-pointer hover:bg-stone-100">
+                Importar Backup (.json)
+                <input type="file" accept=".json" onchange="importarJSON(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="apagarTodosDados()" class="px-5 rounded-xl bg-rose-50 text-arara border border-rose-200 text-xs font-bold">Apagar Meus Dados</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTES E 12 PERGUNTAS DO TESTE
+    // =========================================================================
+    const K_PROFILE = 'mred_profile_v1';
+    const K_REAL = 'mred_real_data_v1';
+    const K_DEMO_END = 'mred_demo_endiv_v1';
+    const K_DEMO_INV = 'mred_demo_inv_v1';
+    const ORIG_REINV = 'Reinvestimento (Caixa de Proventos)';
+    const INV_TABS = new Set(['tab-aportes', 'tab-historico', 'tab-radar']);
+
+    const PERGUNTAS = [
+      { bloco: 'Realidade Financeira', q: '1. Qual é a sua fase de vida hoje?', opts: [['15–20 anos: escola, faculdade ou 1º salário', 0, 1], ['21–35 anos: construindo carreira', 1, 2], ['36–50 anos: família e estabilidade', 1, 1], ['51–60+ anos: planejamento e tranquilidade', 1, 0]] },
+      { bloco: 'Realidade Financeira', q: '2. Como suas contas costumam fechar no final do mês?', opts: [['Sobra dinheiro todo mês', 3, 1], ['Fica quase no zero a zero', 1, 0], ['Falta dinheiro e uso limite, cartão ou empréstimo', -2, 0], ['Não sei ao certo para onde vai', 0, 0]] },
+      { bloco: 'Realidade Financeira', q: '3. Como estão suas dívidas hoje?', opts: [['Não tenho dívidas', 3, 1], ['Tenho parcelas que consigo pagar em dia', 1, 0], ['Tenho dívidas atrasadas ou juros altos no cartão', -3, 0]] },
+      { bloco: 'Realidade Financeira', q: '4. Se acontecer um imprevisto hoje, você tem dinheiro guardado?', opts: [['Nada guardado', -1, 0], ['Até 1 mês dos meus gastos', 0, 0], ['De 2 a 5 meses', 2, 1], ['6 meses ou mais', 3, 2]] },
+      { bloco: 'Realidade Financeira', q: '5. Além do salário fixo, você recebe outros valores?', opts: [['Tenho Vale Alimentação/Refeição separado', 1, 0, 'va'], ['Recebo bolsa, comissão ou bicos/extras', 1, 1, 'extra'], ['Só recebo um valor fixo mensal', 1, 0], ['Ainda não tenho renda própria fixa', 0, 0]] },
+      { bloco: 'Realidade Financeira', q: '6. Como você controla o pagamento das suas contas hoje?', opts: [['Não anoto, vou pagando o que lembro', 0, 0], ['Anoto no papel ou celular', 2, 0], ['Pago tudo no Pix ou débito', 2, 0], ['Misturo cartão de crédito e parcelas', -1, 0]] },
+      { bloco: 'Perfil de Investidor', q: '7. Qual é o seu maior objetivo nos próximos meses?', opts: [['Sair do vermelho e quitar dívidas', -1, 0], ['Montar uma reserva de emergência', 1, 0], ['Juntar para um sonho em 1 a 3 anos', 1, 1], ['Fazer meu dinheiro render e gerar renda mensal', 2, 2]] },
+      { bloco: 'Perfil de Investidor', q: '8. Por quanto tempo consegue deixar o dinheiro investido quieto?', opts: [['Menos de 6 meses', 0, 0], ['De 6 meses a 2 anos', 0, 1], ['De 2 a 5 anos', 0, 2], ['Mais de 5 anos', 0, 3]] },
+      { bloco: 'Perfil de Investidor', q: '9. Qual é o seu nível de experiência com investimentos?', opts: [['Começo do zero, nunca investi', 0, 0], ['Só deixei dinheiro na poupança', 0, 1], ['Já conheço CDB ou Tesouro Direto', 0, 2], ['Já invisto em ações, FIIs ou debêntures', 0, 3]] },
+      { bloco: 'Perfil de Investidor', q: '10. Se investir R$ 1.000 e no mês seguinte vir R$ 900 na tela, o que faria?', opts: [['Tiraria tudo com medo de perder mais', 0, 0], ['Ficaria muito desconfortável', 0, 1], ['Esperaria voltar sem mexer', 0, 2], ['Aproveitaria para comprar mais barato', 0, 3]] },
+      { bloco: 'Perfil de Investidor', q: '11. O que é mais importante ao escolher onde guardar dinheiro?', opts: [['Segurança total e sacar qualquer dia', 0, 0], ['Proteger contra a alta de preços (inflação)', 0, 1], ['Equilibrar segurança com ganhos mensais', 0, 2], ['Buscar maior crescimento no longo prazo', 0, 3]] },
+      { bloco: 'Perfil de Investidor', q: '12. Quanto tempo por semana quer dedicar para cuidar do site?', opts: [['5 a 10 min, bem direto e simples', 0, 0], ['15 a 30 min para aprender aos poucos', 0, 1], ['Mais de 30 min, quero acompanhar notícias e Bolsa', 0, 2]] }
+    ];
+
+    const DICIONARIO = [
+      ['Selic', 'Taxa básica de juros do Brasil. Quando ela sobe, a renda fixa paga mais.'],
+      ['CDI', 'Taxa usada pelos bancos em investimentos como CDB. Geralmente anda bem perto da Selic.'],
+      ['IPCA (Inflação)', 'Mede o quanto os preços das coisas (mercado, luz, aluguel) subiram no país.'],
+      ['Reserva de Emergência', 'Dinheiro guardado para imprevistos (remédio, conserto) que precisa estar fácil de sacar.'],
+      ['Liquidez Diária', 'Significa que você pode pedir o dinheiro de volta em qualquer dia útil sem perder.'],
+      ['Tesouro Direto', 'Programa seguro do governo para investir a partir de cerca de R$ 30–R$ 40.'],
+      ['CDB', 'Empréstimo que você faz para um banco em troca de juros (muitos rendem 100% do CDI).'],
+      ['Debênture Incentivada', 'Título de empresa de infraestrutura isento de Imposto de Renda para pessoa física.'],
+      ['Cupom', 'Juros pagos periodicamente na sua conta por alguns títulos, como debêntures.'],
+      ['Dividendos', 'Parte do lucro de uma empresa dividida com quem tem ações dela (isento de IR).'],
+      ['JCP', 'Juros sobre Capital Próprio: parecido com dividendo, mas tem 15% de IR na fonte.'],
+      ['IR Regressivo', 'Imposto sobre o lucro da renda fixa que cai conforme o tempo (de 22,5% até 15%).'],
+      ['Dias Úteis (252)', 'O mercado financeiro brasileiro conta cerca de 252 dias úteis no ano (sem fins de semana e feriados).']
+    ];
+
+    const ACOES_ESTUDO = [
+      { ticker: 'ITUB4', nome: 'Itaú Unibanco', setor: 'Bancos', preco: 33.40, dy: 7.4 },
+      { ticker: 'BBAS3', nome: 'Banco do Brasil', setor: 'Bancos', preco: 26.80, dy: 9.8 },
+      { ticker: 'TAEE11', nome: 'Taesa', setor: 'Energia', preco: 34.10, dy: 8.7 },
+      { ticker: 'EGIE3', nome: 'Engie Brasil', setor: 'Energia', preco: 41.50, dy: 6.8 },
+      { ticker: 'SBSP3', nome: 'Sabesp', setor: 'Saneamento', preco: 91.20, dy: 2.6 },
+      { ticker: 'BBSE3', nome: 'BB Seguridade', setor: 'Seguros', preco: 35.20, dy: 8.9 }
+    ];
+
+    const NOTICIAS_CURADAS = [
+      { fonte: 'Educação • InfoMoney', titulo: 'Selic e Tesouro Direto: entenda como funciona a reserva de emergência segura', link: 'https://www.infomoney.com.br/' },
+      { fonte: 'Educação • Money Times', titulo: 'Debêntures incentivadas: por que são isentas de Imposto de Renda para pessoa física', link: 'https://www.moneytimes.com.br/' },
+      { fonte: 'Educação • G1 Economia', titulo: 'Como usar a regra 50/30/20 para sair do vermelho e planejar o mês', link: 'https://g1.globo.com/economia/' }
+    ];
+
+    function emptyReal() {
+      return { rendas: [], fixas: [], dividas: [], variaveis: [], aportes: [], proventos: [], estudos: [], manualUnlock: false };
+    }
+
+    function demoEndividado() {
+      return {
+        rendas: [
+          { id: 'r1', desc: 'Salário Líquido', val: 2300, dia: 5, isVA: false },
+          { id: 'r2', desc: 'Vale Alimentação (VA)', val: 550, dia: 1, isVA: true }
+        ],
+        fixas: [
+          { id: 'f1', desc: 'Aluguel', val: 950, venc: 10, pago: true },
+          { id: 'f2', desc: 'Luz + Água', val: 240, venc: 15, pago: true },
+          { id: 'f3', desc: 'Internet + Celular', val: 140, venc: 20, pago: false }
+        ],
+        dividas: [
+          { id: 'd1', desc: 'Cartão Rotativo', parcela: 420, total: 2100, juros: 14.5 },
+          { id: 'd2', desc: 'Empréstimo Pessoal', parcela: 310, total: 3100, juros: 6.2 }
+        ],
+        variaveis: [
+          { id: 'v1', desc: 'Supermercado', val: 480, data: hojeISO(), pagoVA: true },
+          { id: 'v2', desc: 'Delivery e lanches', val: 260, data: hojeISO(), pagoVA: false },
+          { id: 'v3', desc: 'Uber e farmácia', val: 190, data: hojeISO(), pagoVA: false }
+        ],
+        aportes: [], proventos: [], estudos: [], manualUnlock: false
+      };
+    }
+
+    function demoInvestidor() {
+      return {
+        rendas: [
+          { id: 'r1', desc: 'Salário Líquido', val: 2600, dia: 5, isVA: false },
+          { id: 'r2', desc: 'Bolsa Faculdade', val: 400, dia: 4, isVA: false },
+          { id: 'r3', desc: 'Vale Alimentação (VA)', val: 600, dia: 1, isVA: true }
+        ],
+        fixas: [
+          { id: 'f1', desc: 'Moradia / Contas', val: 950, venc: 10, pago: true },
+          { id: 'f2', desc: 'Internet + Celular', val: 120, venc: 15, pago: true }
+        ],
+        dividas: [],
+        variaveis: [
+          { id: 'v1', desc: 'Mercado', val: 380, data: hojeISO(), pagoVA: true },
+          { id: 'v2', desc: 'Lazer / Café', val: 220, data: hojeISO(), pagoVA: false }
+        ],
+        aportes: [
+          { id: 'a1', data: '2026-01-05', origem: 'Renda Nova (Salário/Bolsa/Extra)', categoria: 'Reserva de Emergência', tipo: 'CDB_DI', ativo: 'CDB Liquidez Diária', valor: 2400, pagaCupom: false },
+          { id: 'a2', data: '2026-02-05', origem: 'Renda Nova (Salário/Bolsa/Extra)', categoria: 'Renda Fixa Inflação', tipo: 'DEBENTURE', ativo: 'Debênture Incentivada', valor: 1000, pagaCupom: true },
+          { id: 'a3', data: '2026-04-05', origem: 'Renda Nova (Salário/Bolsa/Extra)', categoria: 'Reserva de Emergência', tipo: 'SELIC', ativo: 'Tesouro Selic', valor: 720, pagaCupom: false },
+          { id: 'a4', data: '2026-07-06', origem: 'Renda Nova (Salário/Bolsa/Extra)', categoria: 'Renda Fixa Inflação', tipo: 'IPCA', ativo: 'Tesouro IPCA+', valor: 600, pagaCupom: false },
+          { id: 'a5', data: '2026-08-05', origem: 'Renda Nova (Salário/Bolsa/Extra)', categoria: 'Ações de Dividendos', tipo: 'ACAO', ativo: 'ITUB4', ticker: 'ITUB4', valor: 381.60, pagaCupom: false },
+          { id: 'a6', data: '2026-08-16', origem: ORIG_REINV, categoria: 'Ações de Dividendos', tipo: 'ACAO', ativo: 'TAEE11', ticker: 'TAEE11', valor: 100, pagaCupom: false }
+        ],
+        proventos: [
+          { id: 'p1', data: '2026-08-15', ativo: 'Debênture Incentivada', tipo: 'Cupom de Debênture Incentivada', bruto: 100, liquido: 100 },
+          { id: 'p2', data: '2026-10-10', ativo: 'ITUB4', tipo: 'Dividendo', bruto: 25, liquido: 25 }
+        ],
+        estudos: [{ id: 'e1', data: '2026-08-16', titulo: 'Cupom reinvestido', texto: 'Reinvesti R$ 100 de cupom da debênture em TAEE11 sem contagem dupla.' }],
+        manualUnlock: false
+      };
+    }
+
+    let profile = loadJSON(K_PROFILE, null);
+    let realData = loadJSON(K_REAL, emptyReal());
+    let mode = 'real'; // 'real' | 'demo_endividado' | 'demo_investidor'
+    let tempOb = { nome: '', tel: '', email: '' };
+    let quizIdx = 0;
+    let quizAns = [];
+    let baseDias = 'restantes';
+    let currentTab = 'tab-guia';
+    let market = { selic: 12.25, ipca: 4.50, usd: 5.85, live: false, noticias: [...NOTICIAS_CURADAS] };
+
+    function loadJSON(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } }
+    function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+    function getData() {
+      if (mode === 'demo_endividado') return loadJSON(K_DEMO_END, demoEndividado());
+      if (mode === 'demo_investidor') return loadJSON(K_DEMO_INV, demoInvestidor());
+      return realData;
+    }
+    function setData(d) {
+      if (mode === 'demo_endividado') saveJSON(K_DEMO_END, d);
+      else if (mode === 'demo_investidor') saveJSON(K_DEMO_INV, d);
+      else { realData = d; saveJSON(K_REAL, realData); }
+    }
+
+    const fmtBRL = v => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v) || 0);
+    const fmtData = iso => { if (!iso) return '--/--/----'; const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    const hojeISO = () => { const n = new Date(); return new Date(n.getTime() - n.getTimezoneOffset() * 60000).toISOString().split('T')[0]; };
+
+    function aplicarMascaraTelefone(inp) {
+      let d = inp.value.replace(/\D/g, '').slice(0, 11);
+      if (d.length > 6) inp.value = `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+      else if (d.length > 2) inp.value = `(${d.slice(0, 2)}) ${d.slice(2)}`;
+      else if (d.length > 0) inp.value = `(${d}`;
+      else inp.value = '';
+    }
+
+    function toast(msg, kind = 'ok') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-white text-xs font-bold ${kind === 'err' ? 'bg-arara' : kind === 'info' ? 'bg-garoupa' : 'bg-tartaruga'} transition-opacity duration-300`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    // =========================================================================
+    // FERIADOS (PÁSCOA DE MEEUS) & BASE 252
+    // =========================================================================
+    function pascoa(ano) {
+      const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4;
+      const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      return new Date(ano, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+    }
+    const addD = (dt, n) => { const d = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()); d.setDate(d.getDate() + n); return d; };
+    const isoD = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    function feriadosAno(ano) {
+      const p = pascoa(ano);
+      return [
+        { iso: `${ano}-01-01`, nome: 'Confraternização Universal' },
+        { iso: isoD(addD(p, -48)), nome: 'Carnaval (Seg)' },
+        { iso: isoD(addD(p, -47)), nome: 'Carnaval (Ter)' },
+        { iso: isoD(addD(p, -2)), nome: 'Sexta-feira Santa' },
+        { iso: `${ano}-04-21`, nome: 'Tiradentes' },
+        { iso: `${ano}-05-01`, nome: 'Dia do Trabalho' },
+        { iso: isoD(addD(p, 60)), nome: 'Corpus Christi' },
+        { iso: `${ano}-09-07`, nome: 'Independência' },
+        { iso: `${ano}-10-12`, nome: 'N. Sra. Aparecida' },
+        { iso: `${ano}-11-02`, nome: 'Finados' },
+        { iso: `${ano}-11-15`, nome: 'Proclamação da República' },
+        { iso: `${ano}-11-20`, nome: 'Consciência Negra' },
+        { iso: `${ano}-12-25`, nome: 'Natal' }
+      ].sort((a, b) => a.iso.localeCompare(b.iso));
+    }
+    function quintoDiaUtil(ano, m0) {
+      const s = new Set(feriadosAno(ano).map(f => f.iso));
+      let u = 0; const last = new Date(ano, m0 + 1, 0).getDate();
+      for (let d = 1; d <= last; d++) {
+        const dt = new Date(ano, m0, d);
+        if (dt.getDay() !== 0 && dt.getDay() !== 6 && !s.has(isoD(dt))) { if (++u === 5) return dt; }
+      }
+      return new Date(ano, m0, 5);
+    }
+    function diasUteis(ini, fim) {
+      const d1 = new Date(ini + 'T00:00:00'), d2 = new Date(fim + 'T00:00:00');
+      if (d2 <= d1) return { dc: 0, du: 0 };
+      const dc = Math.round((d2 - d1) / 86400000);
+      const s = new Set(); for (let a = d1.getFullYear(); a <= d2.getFullYear(); a++) feriadosAno(a).forEach(f => s.add(f.iso));
+      let du = 0, c = addD(d1, 1);
+      while (c <= d2) { if (c.getDay() !== 0 && c.getDay() !== 6 && !s.has(isoD(c))) du++; c = addD(c, 1); }
+      return { dc, du };
+    }
+    const aliqIR = (dc, tipo) => (tipo === 'DEBENTURE' || tipo === 'LCI_LCA') ? 0 : dc <= 180 ? 0.225 : dc <= 360 ? 0.20 : dc <= 720 ? 0.175 : 0.15;
+
+    // =========================================================================
+    // ONBOARDING & MINI TESTE (12 PERGUNTAS)
+    // =========================================================================
+    function iniciarQuiz(e) {
+      e.preventDefault();
+      const nome = document.getElementById('ob-nome').value.trim();
+      const tel = document.getElementById('ob-tel').value.trim();
+      const email = document.getElementById('ob-email').value.trim();
+      if (tel.replace(/\D/g, '').length < 10) return toast('Digite um telefone válido com DDD.', 'err');
+      tempOb = { nome, tel, email };
+      quizIdx = 0; quizAns = [];
+      document.getElementById('ob-step-register').classList.add('hidden');
+      document.getElementById('ob-step-quiz').classList.remove('hidden');
+      renderPerguntaQuiz();
+    }
+
+    function renderPerguntaQuiz() {
+      const p = PERGUNTAS[quizIdx];
+      document.getElementById('quiz-bloco-lbl').textContent = p.bloco;
+      document.getElementById('quiz-count-lbl').textContent = `Pergunta ${quizIdx + 1} de 12`;
+      document.getElementById('quiz-progress-bar').style.width = `${Math.round(((quizIdx + 1) / 12) * 100)}%`;
+      document.getElementById('quiz-question').textContent = p.q;
+      document.getElementById('quiz-options').innerHTML = p.opts.map((o, i) => `
+        <button type="button" onclick="responderQuiz(${i})" class="w-full text-left px-4 py-3.5 rounded-xl border-2 border-borda hover:border-garoupa hover:bg-cyan-50/70 bg-white font-semibold text-sm text-lobo transition flex items-center justify-between gap-2">
+          <span>${esc(o[0])}</span><span class="text-garoupa font-bold shrink-0">→</span>
+        </button>`).join('');
+    }
+
+    function responderQuiz(i) {
+      quizAns[quizIdx] = i;
+      if (quizIdx < 11) { quizIdx++; renderPerguntaQuiz(); }
+      else calcularResultadoQuiz();
+    }
+
+    function voltarPerguntaQuiz() {
+      if (quizIdx > 0) { quizIdx--; renderPerguntaQuiz(); }
+      else { document.getElementById('ob-step-quiz').classList.add('hidden'); document.getElementById('ob-step-register').classList.remove('hidden'); }
+    }
+
+    function calcularResultadoQuiz() {
+      let sReal = 0, sInv = 0, temVA = false, temExtra = false;
+      quizAns.forEach((optIdx, qIdx) => {
+        const o = PERGUNTAS[qIdx].opts[optIdx];
+        sReal += o[1]; sInv += o[2];
+        if (o[3] === 'va') temVA = true;
+        if (o[3] === 'extra') temExtra = true;
+      });
+
+      const faixa = sReal <= 2 ? 'Prioridade: Resgate & Organização' : sReal <= 7 ? 'Fase: Construindo a Base' : 'Fase: Pronto para Multiplicar';
+      const faixaDesc = sReal <= 2 ? 'Seu foco agora é estancar vazamentos e quitar dívidas caras antes de investir.' : sReal <= 7 ? 'Hora de organizar cada conta, saber seu limite diário e montar sua reserva.' : 'Ótima base! Mantenha a consistência e faça seu dinheiro trabalhar por você.';
+
+      let tipoInv = 'Moderado', pesos = { reserva: 65, inflacao: 20, dividendos: 15 };
+      if (sInv <= 6) { tipoInv = 'Conservador'; pesos = { reserva: 85, inflacao: 15, dividendos: 0 }; }
+      else if (sInv >= 13) { tipoInv = 'Arrojado'; pesos = { reserva: 40, inflacao: 25, dividendos: 35 }; }
+
+      const passos = [];
+      passos.push('Vá em <strong>Organização &amp; Gasto Diário</strong> e cadastre sua renda líquida.');
+      if (temVA) passos.push('Marque a caixinha <strong>"É benefício VA/VR"</strong> para separar o vale do salário.');
+      if (temExtra) passos.push('Inclua também sua <strong>bolsa, comissão ou bicos</strong> com o dia do recebimento.');
+      if (sReal <= 2) passos.push('Cadastre suas <strong>Dívidas</strong> primeiro para ver a ordem do método Avalanche.');
+      else passos.push('Acompanhe seu limite no card <strong>"Quanto posso gastar hoje"</strong>.');
+      passos.push(`Sua carteira sugerida foi ajustada para <strong>${tipoInv} (${pesos.reserva}/${pesos.inflacao}/${pesos.dividendos})</strong>.`);
+
+      profile = {
+        nome: tempOb.nome,
+        iniciais: tempOb.nome.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase() || 'MR',
+        tel: tempOb.tel,
+        email: tempOb.email,
+        faixa, tipoInv, pesos, passos
+      };
+      saveJSON(K_PROFILE, profile);
+
+      document.getElementById('ob-step-quiz').classList.add('hidden');
+      document.getElementById('ob-step-result').classList.remove('hidden');
+      document.getElementById('res-nome').textContent = profile.nome.split(' ')[0];
+      document.getElementById('res-faixa').textContent = faixa;
+      document.getElementById('res-faixa-desc').textContent = faixaDesc;
+      document.getElementById('res-perfil').textContent = tipoInv;
+      document.getElementById('res-pesos').textContent = `Reserva ${pesos.reserva}% • Inflação ${pesos.inflacao}% • Dividendos ${pesos.dividendos}%`;
+      document.getElementById('res-passos').innerHTML = passos.map((t, i) => `
+        <div class="p-3 rounded-xl bg-papel border border-borda flex items-start gap-2.5 text-xs">
+          <span class="w-6 h-6 rounded-full bg-garoupa text-white font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+          <span class="pt-0.5">${t}</span>
+        </div>`).join('');
+      toast('Teste concluído! Seu plano personalizado está pronto.');
+    }
+
+    function concluirOnboarding() {
+      document.getElementById('onboarding-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      switchTab('tab-guia');
+    }
+
+    function refazerTeste() {
+      tempOb = { nome: profile?.nome || '', tel: profile?.tel || '', email: profile?.email || '' };
+      document.getElementById('ob-nome').value = tempOb.nome;
+      document.getElementById('ob-tel').value = tempOb.tel;
+      document.getElementById('ob-email').value = tempOb.email;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('onboarding-screen').classList.remove('hidden');
+      document.getElementById('ob-step-result').classList.add('hidden');
+      document.getElementById('ob-step-quiz').classList.add('hidden');
+      document.getElementById('ob-step-register').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // MODOS DEMO & NAVEGAÇÃO
+    // =========================================================================
+    function ativarDemo(m) {
+      mode = m;
+      if (!profile) {
+        profile = { nome: 'Visitante Demo', iniciais: 'VD', tel: '(00) 90000-0000', email: 'demo@meurealemdia.com', faixa: 'Demonstração', tipoInv: 'Moderado', pesos: { reserva: 65, inflacao: 20, dividendos: 15 }, passos: [] };
+      }
+      document.getElementById('onboarding-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('sb-demo-badge').classList.remove('hidden');
+      switchTab('tab-org');
+      toast(m === 'demo_endividado' ? 'Demo: Endividado (Bloqueado 🔒)' : 'Demo: Em Dia + Investidor (🔓)', 'info');
+    }
+
+    function sairDemo() {
+      mode = 'real';
+      document.getElementById('sb-demo-badge').classList.add('hidden');
+      profile = loadJSON(K_PROFILE, null);
+      if (!profile) { document.getElementById('app-shell').classList.add('hidden'); document.getElementById('onboarding-screen').classList.remove('hidden'); }
+      else switchTab('tab-org');
+      toast('De volta aos seus dados reais.');
+    }
+
+    function toggleMenu(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('sidebar').classList.toggle('closed', !open);
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
+    }
+
+    function calcOrc() {
+      const d = getData();
+      const rendaLivre = d.rendas.filter(x => !x.isVA).reduce((a, b) => a + (Number(b.val) || 0), 0);
+      const rendaVA = d.rendas.filter(x => x.isVA).reduce((a, b) => a + (Number(b.val) || 0), 0);
+      const fixas = d.fixas.reduce((a, b) => a + (Number(b.val) || 0), 0);
+      const dividas = d.dividas.reduce((a, b) => a + (Number(b.parcela) || 0), 0);
+      const varDin = d.variaveis.filter(x => !x.pagoVA).reduce((a, b) => a + (Number(b.val) || 0), 0);
+      const varVA = d.variaveis.filter(x => x.pagoVA).reduce((a, b) => a + (Number(b.val) || 0), 0);
+      const sobra = rendaLivre - fixas - dividas - varDin;
+      const saldoVA = rendaVA - varVA;
+      const now = new Date();
+      const diasRest = Math.max(1, new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1);
+      const div = baseDias === 'restantes' ? diasRest : 30;
+      const desbloqueado = (rendaLivre > 0 && sobra >= 0) || Boolean(d.manualUnlock);
+      return { rendaLivre, rendaVA, fixas, dividas, varDin, varVA, sobra, saldoVA, diasRest, div, diario: sobra / div, vaDia: saldoVA / div, desbloqueado };
+    }
+
+    function switchTab(id) {
+      currentTab = id;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('lock-screen').classList.add('hidden');
+      const o = calcOrc();
+      if (INV_TABS.has(id) && !o.desbloqueado) {
+        document.getElementById('lock-msg').textContent = o.sobra < 0
+          ? `Suas contas estão negativas em ${fmtBRL(Math.abs(o.sobra))} neste mês. Regularize primeiro para evitar juros altos no cartão — ou desbloqueie manualmente se quiser apenas estudar.`
+          : 'Cadastre suas rendas e despesas na aba Organização para calcular sua sobra positiva e liberar os investimentos automaticamente.';
+        document.getElementById('lock-screen').classList.remove('hidden');
+      } else {
+        document.getElementById(id).classList.remove('hidden');
+      }
+      document.querySelectorAll('.nav-btn').forEach(b => b.className = 'nav-btn w-full flex items-center justify-between gap-2 px-3.5 rounded-xl text-sm font-semibold transition text-stone-300 hover:bg-stone-800 hover:text-white');
+      const act = document.getElementById(`nav-${id}`);
+      if (act) act.className = 'nav-btn w-full flex items-center justify-between gap-2 px-3.5 rounded-xl text-sm font-semibold transition bg-garoupa text-white shadow-sm';
+      if (window.innerWidth < 1024) { toggleMenu(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      renderAll();
+    }
+
+    function acaoBotaoLockHero() {
+      if (calcOrc().desbloqueado) switchTab('tab-aportes');
+      else desbloquearManual();
+    }
+
+    function desbloquearManual() {
+      const d = getData(); d.manualUnlock = true; setData(d);
+      toast('Investimentos desbloqueados manualmente!', 'info');
+      switchTab('tab-aportes');
+    }
+
+    // =========================================================================
+    // CÁLCULO DE INVESTIMENTOS & RECONCILIAÇÃO
+    // =========================================================================
+    function calcAporte(ap) {
+      const vp = Number(ap.valor) || 0;
+      const { dc, du } = diasUteis(ap.data, hojeISO());
+      if (ap.pagaCupom) return { vp, rend: 0, atual: vp, tag: 'Cupom separado' };
+      if (ap.tipo === 'ACAO') return { vp, rend: 0, atual: vp, tag: `B3 (${ap.ticker || ap.ativo})` };
+      const tx = ap.tipo === 'IPCA' ? ((1 + market.ipca / 100) * 1.06 - 1) : (market.selic / 100);
+      const bruto = vp * Math.pow(1 + tx, du / 252);
+      const rend = Math.max(0, bruto - vp) * (1 - aliqIR(dc, ap.tipo));
+      return { vp, rend, atual: vp + rend, tag: ap.tipo === 'IPCA' ? 'IPCA+ 252' : 'Selic 252' };
+    }
+
+    function calcRec() {
+      const d = getData();
+      let A = 0, D = 0, B = 0;
+      d.aportes.forEach(a => { const v = Number(a.valor) || 0; if (a.origem === ORIG_REINV) D += v; else A += v; B += calcAporte(a).rend; });
+      const C = d.proventos.reduce((acc, p) => acc + (Number(p.liquido) || 0), 0);
+      const E = Math.max(0, C - D), F = A + D, p1 = A + B + C, p2 = (F + B) + E, delta = Math.abs(p1 - p2);
+      const rp = p2 * (Math.pow(1 + (market.selic * 0.825) / 100, 1 / 12) - 1);
+      return { A, B, C, D, E, F, p1, p2, delta, rp };
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO PRINCIPAL
+    // =========================================================================
+    function renderAll() {
+      const d = getData(), o = calcOrc(), r = calcRec();
+      const pNome = profile?.nome || 'Meu Perfil';
+      document.getElementById('sb-iniciais').textContent = profile?.iniciais || 'MR';
+      document.getElementById('sb-nome').textContent = pNome;
+      document.getElementById('sb-perfil-tag').textContent = `${profile?.tipoInv || 'Moderado'} • ${profile?.faixa?.replace('Prioridade: ', '').replace('Fase: ', '') || 'Em Dia'}`;
+      document.getElementById('sb-lock-pill').textContent = o.desbloqueado ? '🔓 Desbloqueado' : '🔒 Bloqueado';
+      document.getElementById('sb-lock-pill').className = o.desbloqueado ? 'flex-1 text-center px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-900/70 text-emerald-200' : 'flex-1 text-center px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-950 text-rose-200';
+      document.querySelectorAll('.inv-emoji').forEach(e => e.textContent = o.desbloqueado ? '💰' : '🔒');
+      document.getElementById('guia-nome-user').textContent = pNome.split(' ')[0];
+
+      // Checklist dinâmico
+      const checks = [
+        ['Perfil criado e teste de 12 perguntas feito', Boolean(profile)],
+        ['Pelo menos 1 renda cadastrada (salário, bolsa ou VA)', d.rendas.length > 0],
+        ['Contas fixas ou dívidas cadastradas', d.fixas.length > 0 || d.dividas.length > 0],
+        ['Gastos do dia a dia lançados', d.variaveis.length > 0],
+        ['Conferiu o card "Quanto posso gastar hoje"', d.rendas.length > 0],
+        ['Investimentos desbloqueados ou Auditoria aberta', o.desbloqueado || currentTab === 'tab-memoria']
+      ];
+      const feitos = checks.filter(c => c[1]).length;
+      document.getElementById('check-progress-lbl').textContent = `${feitos} / 6 concluídos`;
+      document.getElementById('guia-checklist').innerHTML = checks.map(([t, ok]) => `
+        <div class="p-3 rounded-xl border ${ok ? 'bg-emerald-50 border-emerald-200 text-tartaruga' : 'bg-papel/50 border-borda text-stone-600'} flex items-center gap-2.5 text-xs font-bold">
+          <span class="text-base">${ok ? '✅' : '⬜'}</span><span>${t}</span>
+        </div>`).join('');
+
+      // Aba Org
+      document.getElementById('btn-carregar-ex').classList.toggle('hidden', d.rendas.length > 0 || d.fixas.length > 0);
+      const hc = document.getElementById('hero-card');
+      hc.className = o.sobra < 0 ? 'rounded-2xl p-6 text-white shadow-lg bg-arara' : (o.sobra > 0 && o.sobra < 100) ? 'rounded-2xl p-6 text-white shadow-lg bg-onca' : 'rounded-2xl p-6 text-white shadow-lg bg-garoupa';
+      document.getElementById('hero-base-lbl').textContent = baseDias === 'restantes' ? `${o.diasRest} dias restantes no mês` : 'média de 30 dias';
+      document.getElementById('hero-val').textContent = fmtBRL(o.diario);
+      document.getElementById('hero-msg').textContent = o.sobra < 0 ? `Você está ${fmtBRL(Math.abs(o.sobra))} no negativo neste mês. Sem culpa — veja onde ajustar variáveis ou renegociar dívidas.` : `Valor livre após separar fixas (${fmtBRL(o.fixas)}), dívidas (${fmtBRL(o.dividas)}) e gastos variáveis no dinheiro (${fmtBRL(o.varDin)}).`;
+      document.getElementById('hero-sem').textContent = fmtBRL(o.diario * 7);
+      document.getElementById('hero-sobra').textContent = fmtBRL(o.sobra);
+      document.getElementById('hero-va').textContent = fmtBRL(o.vaDia);
+      const pagas = d.fixas.filter(x => x.pago).length;
+      document.getElementById('hero-pagas').textContent = `${pagas} / ${d.fixas.length}`;
+
+      document.getElementById('lista-rendas').innerHTML = d.rendas.length ? d.rendas.map(x => `
+        <div class="p-3 rounded-xl bg-papel/60 border border-borda flex justify-between items-center text-xs">
+          <div><div class="font-bold">${esc(x.desc)}</div><span class="text-[10px] font-bold ${x.isVA ? 'text-mico' : 'text-garoupa'}">${x.isVA ? 'Benefício VA/VR' : 'Dinheiro Livre'} • dia ${x.dia || 5}</span></div>
+          <div class="flex items-center gap-2"><strong class="tabular-nums">${fmtBRL(x.val)}</strong><button type="button" onclick="rm('rendas','${x.id}')" class="!min-h-[32px] px-2 text-arara font-bold">✕</button></div>
+        </div>`).join('') : '<div class="text-xs text-stone-400 text-center py-3">Nenhuma renda cadastrada.</div>';
+
+      document.getElementById('lista-fixas').innerHTML = d.fixas.length ? d.fixas.map(x => `
+        <div class="p-3 rounded-xl bg-papel/60 border border-borda flex justify-between items-center text-xs">
+          <label class="flex items-center gap-2 cursor-pointer flex-1"><input type="checkbox" ${x.pago ? 'checked' : ''} onchange="togFixa('${x.id}')" /><span class="${x.pago ? 'line-through text-stone-400' : 'font-bold'}">${esc(x.desc)} (dia ${x.venc || 10})</span></label>
+          <div class="flex items-center gap-2"><strong class="tabular-nums">${fmtBRL(x.val)}</strong><button type="button" onclick="rm('fixas','${x.id}')" class="!min-h-[32px] px-2 text-arara font-bold">✕</button></div>
+        </div>`).join('') : '<div class="text-xs text-stone-400 text-center py-3">Nenhuma conta fixa.</div>';
+
+      const divs = [...d.dividas].sort((a, b) => (b.juros || 0) - (a.juros || 0));
+      document.getElementById('lista-dividas').innerHTML = divs.length ? divs.map((x, idx) => `
+        <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 flex justify-between items-center text-xs">
+          <div><div class="font-bold flex items-center gap-1.5">${esc(x.desc)} ${idx === 0 ? '<span class="px-1.5 py-0.5 rounded bg-arara text-white text-[9px]">Prioridade nº 1</span>' : ''}</div><span class="text-[10px] text-arara">${x.juros}% a.m.</span></div>
+          <div class="flex items-center gap-2"><strong class="tabular-nums text-arara">${fmtBRL(x.parcela)}/mês</strong><button type="button" onclick="rm('dividas','${x.id}')" class="!min-h-[32px] px-2 text-arara font-bold">✕</button></div>
+        </div>`).join('') : '<div class="text-xs text-stone-400 text-center py-3">Nenhuma dívida registrada.</div>';
+
+      document.getElementById('lista-variaveis').innerHTML = d.variaveis.length ? d.variaveis.map(x => `
+        <div class="p-3 rounded-xl bg-papel/60 border border-borda flex justify-between items-center text-xs">
+          <div><div class="font-bold">${esc(x.desc)}</div><span class="text-[10px] font-semibold ${x.pagoVA ? 'text-mico' : 'text-garca'}">${fmtData(x.data)} • ${x.pagoVA ? 'Pago no VA/VR' : 'Dinheiro'}</span></div>
+          <div class="flex items-center gap-2"><strong class="tabular-nums">${fmtBRL(x.val)}</strong><button type="button" onclick="rm('variaveis','${x.id}')" class="!min-h-[32px] px-2 text-arara font-bold">✕</button></div>
+        </div>`).join('') : '<div class="text-xs text-stone-400 text-center py-3">Nenhum gasto variável.</div>';
+
+      // Regra 50/30/20
+      const base = o.rendaLivre > 0 ? o.rendaLivre : 1;
+      const pEss = Math.min(100, Math.round((o.fixas / base) * 100));
+      const pVar = Math.min(100, Math.round((o.varDin / base) * 100));
+      const pFut = Math.min(100, Math.round(((o.dividas + Math.max(0, o.sobra)) / base) * 100));
+      document.getElementById('regra-503020-box').innerHTML = [
+        ['Essenciais / Fixas', pEss, 50, '#2c7a7b'],
+        ['Estilo de Vida / Variáveis', pVar, 30, '#6b46c1'],
+        ['Dívidas ou Reserva / Investir', pFut, 20, '#0d6e8a']
+      ].map(([lbl, real, meta, cor]) => `
+        <div class="space-y-1 text-xs">
+          <div class="flex justify-between font-bold"><span>${lbl}</span><span class="tabular-nums">Real: ${real}% (Meta: ${meta}%)</span></div>
+          <div class="w-full h-3 rounded-full bg-stone-200 overflow-hidden"><div style="width:${real}%;background:${cor}" class="h-full rounded-full transition-all duration-500"></div></div>
+        </div>`).join('');
+
+      // Investimentos KPIs
+      document.getElementById('kpi-bolso').textContent = fmtBRL(r.A);
+      document.getElementById('kpi-pat').textContent = fmtBRL(r.p2);
+      document.getElementById('kpi-caixa').textContent = fmtBRL(r.E);
+      document.getElementById('kpi-rp').textContent = fmtBRL(r.rp);
+      document.getElementById('banner-caixa').classList.toggle('hidden', r.E <= 0.01);
+      document.getElementById('banner-caixa-val').textContent = fmtBRL(r.E);
+
+      renderRateio();
+      renderSim();
+      renderHistorico(d);
+      renderRadar();
+      renderNoticias();
+      renderEstudos();
+      renderMemoria(r);
+      renderBancada();
+      renderFeriados();
+      renderDicionario();
+
+      // Preenche Perfil tab
+      if (profile) {
+        document.getElementById('pf-nome').value = profile.nome || '';
+        document.getElementById('pf-tel').value = profile.tel || '';
+        document.getElementById('pf-email').value = profile.email || '';
+        document.getElementById('pf-res').value = profile.pesos?.reserva ?? 65;
+        document.getElementById('pf-inf').value = profile.pesos?.inflacao ?? 20;
+        document.getElementById('pf-div').value = profile.pesos?.dividendos ?? 15;
+      }
+    }
+
+    function renderDicionario() {
+      const q = (document.getElementById('dict-search').value || '').toLowerCase();
+      document.getElementById('dict-grid').innerHTML = DICIONARIO.filter(([t, d]) => !q || `${t} ${d}`.toLowerCase().includes(q)).map(([t, d]) => `
+        <div class="p-3.5 rounded-xl bg-papel/60 border border-borda space-y-1">
+          <div class="font-extrabold text-xs text-garoupa">${t}</div>
+          <p class="text-[11px] text-stone-600 leading-relaxed">${d}</p>
+        </div>`).join('');
+    }
+
+    // Ações Org
+    function setBaseDias(b) {
+      baseDias = b;
+      document.getElementById('btn-dias-rest').className = b === 'restantes' ? '!min-h-[38px] px-3 rounded-lg text-xs font-bold bg-garoupa text-white' : '!min-h-[38px] px-3 rounded-lg text-xs font-bold text-stone-600';
+      document.getElementById('btn-dias-30').className = b === '30dias' ? '!min-h-[38px] px-3 rounded-lg text-xs font-bold bg-garoupa text-white' : '!min-h-[38px] px-3 rounded-lg text-xs font-bold text-stone-600';
+      renderAll();
+    }
+    function switchSaida(k) {
+      document.querySelectorAll('.saida-p').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`sp-${k}`).classList.remove('hidden');
+      const cols = { fixas: 'bg-tartaruga text-white', dividas: 'bg-arara text-white', variaveis: 'bg-garca text-white' };
+      ['fixas', 'dividas', 'variaveis'].forEach(x => document.getElementById(`stab-${x}`).className = x === k ? `px-4 rounded-xl text-xs font-bold ${cols[x]}` : 'px-4 rounded-xl text-xs font-bold bg-stone-100 text-stone-700');
+    }
+    function addRenda(e) { e.preventDefault(); const d = getData(); d.rendas.push({ id: 'r' + Date.now(), desc: document.getElementById('r-desc').value.trim(), val: parseFloat(document.getElementById('r-val').value), dia: parseInt(document.getElementById('r-dia').value, 10) || 5, isVA: document.getElementById('r-va').checked }); e.target.reset(); setData(d); renderAll(); toast('Renda adicionada!'); }
+    function addFixa(e) { e.preventDefault(); const d = getData(); d.fixas.push({ id: 'f' + Date.now(), desc: document.getElementById('f-desc').value.trim(), val: parseFloat(document.getElementById('f-val').value), venc: parseInt(document.getElementById('f-venc').value, 10) || 10, pago: false }); e.target.reset(); setData(d); renderAll(); toast('Conta fixa adicionada!'); }
+    function togFixa(id) { const d = getData(); const f = d.fixas.find(x => x.id === id); if (f) { f.pago = !f.pago; setData(d); renderAll(); } }
+    function addDivida(e) { e.preventDefault(); const d = getData(); d.dividas.push({ id: 'd' + Date.now(), desc: document.getElementById('d-desc').value.trim(), parcela: parseFloat(document.getElementById('d-parc').value), total: parseFloat(document.getElementById('d-total').value) || 0, juros: parseFloat(document.getElementById('d-juros').value) || 0 }); e.target.reset(); setData(d); renderAll(); toast('Dívida adicionada!'); }
+    function addVariavel(e) { e.preventDefault(); const d = getData(); d.variaveis.unshift({ id: 'v' + Date.now(), desc: document.getElementById('v-desc').value.trim(), val: parseFloat(document.getElementById('v-val').value), data: document.getElementById('v-data').value || hojeISO(), pagoVA: document.getElementById('v-va').checked }); e.target.reset(); document.getElementById('v-data').value = hojeISO(); setData(d); renderAll(); toast('Gasto lançado!'); }
+    function rm(col, id) { const d = getData(); d[col] = d[col].filter(x => x.id !== id); setData(d); renderAll(); toast('Item excluído.', 'info'); }
+    function carregarExemploIniciante() {
+      const d = getData();
+      d.rendas = [{ id: 'r1', desc: 'Salário Líquido', val: 2400, dia: 5, isVA: false }, { id: 'r2', desc: 'Vale Alimentação (VA)', val: 500, dia: 1, isVA: true }];
+      d.fixas = [{ id: 'f1', desc: 'Aluguel', val: 900, venc: 10, pago: true }, { id: 'f2', desc: 'Energia + Internet', val: 250, venc: 15, pago: false }];
+      d.variaveis = [{ id: 'v1', desc: 'Mercado', val: 380, data: hojeISO(), pagoVA: true }, { id: 'v2', desc: 'Transporte / Café', val: 160, data: hojeISO(), pagoVA: false }];
+      setData(d); renderAll(); toast('Exemplo carregado! Edite ou exclua quando quiser.', 'info');
+    }
+
+    // Investimentos
+    function atalhoAp(v, o) { document.getElementById('ap-val').value = v; document.getElementById('ap-origem').value = o.includes('Reinvest') ? ORIG_REINV : 'Renda Nova (Salário/Bolsa/Extra)'; renderRateio(); }
+    function preencherReinv() { document.getElementById('ap-val').value = calcRec().E.toFixed(2); document.getElementById('ap-origem').value = ORIG_REINV; renderRateio(); }
+    function renderRateio() {
+      const val = parseFloat(document.getElementById('ap-val').value) || 0;
+      const ps = profile?.pesos || { reserva: 65, inflacao: 20, dividendos: 15 };
+      const rows = [
+        ['Reserva de Emergência (CDB / Selic)', ps.reserva, val * ps.reserva / 100],
+        ['Renda Fixa Inflação (IPCA+)', ps.inflacao, val * ps.inflacao / 100],
+        ['Ações de Dividendos (B3)', ps.dividendos, val * ps.dividendos / 100]
+      ].filter(x => x[1] > 0);
+      document.getElementById('rateio-rows').innerHTML = rows.map(([a, p, v]) => `<div class="px-3.5 py-2.5 flex justify-between"><span>${a} (${p}%)</span><strong class="text-tartaruga tabular-nums">${fmtBRL(v)}</strong></div>`).join('');
+    }
+    function salvarRateio() {
+      const val = parseFloat(document.getElementById('ap-val').value) || 0;
+      const orig = document.getElementById('ap-origem').value;
+      if (val <= 0) return toast('Informe um valor válido.', 'err');
+      if (orig === ORIG_REINV && val > calcRec().E + 0.01) return toast('Saldo insuficiente no Caixa de Proventos.', 'err');
+      const d = getData(), data = document.getElementById('ap-data').value || hojeISO();
+      const ps = profile?.pesos || { reserva: 65, inflacao: 20, dividendos: 15 };
+      if (ps.reserva > 0) d.aportes.unshift({ id: 'a' + Date.now() + '1', data, origem: orig, categoria: 'Reserva de Emergência', tipo: 'CDB_DI', ativo: 'CDB Liquidez Diária', valor: Number((val * ps.reserva / 100).toFixed(2)), pagaCupom: false });
+      if (ps.inflacao > 0) d.aportes.unshift({ id: 'a' + Date.now() + '2', data, origem: orig, categoria: 'Renda Fixa Inflação', tipo: 'IPCA', ativo: 'Tesouro IPCA+', valor: Number((val * ps.inflacao / 100).toFixed(2)), pagaCupom: false });
+      if (ps.dividendos > 0) d.aportes.unshift({ id: 'a' + Date.now() + '3', data, origem: orig, categoria: 'Ações de Dividendos', tipo: 'ACAO', ativo: 'ITUB4', ticker: 'ITUB4', valor: Number((val * ps.dividendos / 100).toFixed(2)), pagaCupom: false });
+      setData(d); renderAll(); toast('Rateio salvo no histórico!');
+    }
+
+    function renderSim() {
+      const r = calcRec();
+      const pmt = parseFloat(document.getElementById('sim-pmt').value) || 0;
+      const tx = parseFloat(document.getElementById('sim-tx').value) || 10.5;
+      const anos = Math.min(20, Math.max(1, parseInt(document.getElementById('sim-anos').value, 10) || 7));
+      const im = Math.pow(1 + tx / 100, 1 / 12) - 1;
+      let fv = r.p2, b = r.A, pts = [];
+      for (let m = 0; m <= anos * 12; m++) {
+        if (m > 0) { fv = fv * (1 + im) + pmt; b += pmt; }
+        if (m % 12 === 0) pts.push({ fv, b });
+      }
+      document.getElementById('sim-fv').textContent = fmtBRL(fv);
+      document.getElementById('sim-jr').textContent = fmtBRL(Math.max(0, fv - b));
+      document.getElementById('sim-rm').textContent = fmtBRL(fv * im);
+      const maxY = Math.max(1, fv);
+      const W = 400, H = 180;
+      const pFV = pts.map((p, i) => `${(i / Math.max(1, pts.length - 1)) * (W - 20) + 10},${H - 15 - (p.fv / maxY) * (H - 30)}`).join(' ');
+      const pB = pts.map((p, i) => `${(i / Math.max(1, pts.length - 1)) * (W - 20) + 10},${H - 15 - (p.b / maxY) * (H - 30)}`).join(' ');
+      document.getElementById('sim-svg-box').innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-full"><polyline fill="none" stroke="#0d6e8a" stroke-width="2" stroke-dasharray="4 4" points="${pB}"/><polyline fill="none" stroke="#2c7a7b" stroke-width="3" points="${pFV}"/></svg>`;
+    }
+
+    function onHmTipo() { document.getElementById('hm-cupom').checked = (document.getElementById('hm-tipo').value === 'DEBENTURE'); }
+    function salvarAporteManual(e) {
+      e.preventDefault();
+      const val = parseFloat(document.getElementById('hm-val').value), orig = document.getElementById('hm-orig').value;
+      if (orig === ORIG_REINV && val > calcRec().E + 0.01) return toast('Saldo insuficiente no Caixa de Proventos.', 'err');
+      const tipo = document.getElementById('hm-tipo').value;
+      const d = getData();
+      d.aportes.unshift({ id: 'a' + Date.now(), data: document.getElementById('hm-data').value, origem: orig, categoria: tipo === 'ACAO' ? 'Ações de Dividendos' : (tipo === 'IPCA' || tipo === 'DEBENTURE') ? 'Renda Fixa Inflação' : 'Reserva de Emergência', tipo, ativo: document.getElementById('hm-ativo').value.trim(), valor: val, pagaCupom: document.getElementById('hm-cupom').checked });
+      e.target.reset(); document.getElementById('hm-data').value = hojeISO(); setData(d); renderAll(); toast('Aporte manual salvo!');
+    }
+    function salvarProvento(e) {
+      e.preventDefault();
+      const bruto = parseFloat(document.getElementById('pv-val').value), tipo = document.getElementById('pv-tipo').value;
+      const d = getData();
+      d.proventos.unshift({ id: 'p' + Date.now(), data: document.getElementById('pv-data').value, ativo: document.getElementById('pv-ativo').value.trim(), tipo, bruto, liquido: Number((tipo === 'JCP' ? bruto * 0.85 : bruto).toFixed(2)) });
+      e.target.reset(); document.getElementById('pv-data').value = hojeISO(); setData(d); renderAll(); toast('Provento creditado no Caixa!');
+    }
+    function renderHistorico(d) {
+      document.getElementById('tb-aportes').innerHTML = d.aportes.length ? d.aportes.map(a => {
+        const c = calcAporte(a);
+        return `<tr><td class="px-3 py-2.5">${fmtData(a.data)}</td><td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${a.origem === ORIG_REINV ? 'bg-emerald-100 text-tartaruga' : 'bg-cyan-100 text-garoupa'}">${a.origem === ORIG_REINV ? 'Reinvest.' : 'Renda Nova'}</span></td><td class="px-3 py-2.5"><strong>${esc(a.ativo)}</strong><div class="text-[10px] text-stone-500">${c.tag}</div></td><td class="px-3 py-2.5 text-right">${fmtBRL(a.valor)}</td><td class="px-3 py-2.5 text-right font-bold text-tartaruga">+${fmtBRL(c.rend)}</td><td class="px-3 py-2.5 text-right font-extrabold">${fmtBRL(c.atual)}</td><td class="px-3 py-2.5 text-center"><button type="button" onclick="rm('aportes','${a.id}')" class="!min-h-[32px] px-2 text-arara font-bold">✕</button></td></tr>`;
+      }).join('') : '<tr><td colspan="7" class="px-4 py-6 text-center text-stone-400">Nenhum aporte salvo.</td></tr>';
+      document.getElementById('tb-proventos').innerHTML = d.proventos.length ? d.proventos.map(p => `<tr><td class="px-3 py-2.5">${fmtData(p.data)}</td><td class="px-3 py-2.5 font-bold">${esc(p.ativo)}</td><td class="px-3 py-2.5">${esc(p.tipo)}</td><td class="px-3 py-2.5 text-right font-bold text-tartaruga">+${fmtBRL(p.liquido)}</td><td class="px-3 py-2.5 text-center"><button type="button" onclick="rm('proventos','${p.id}')" class="!min-h-[32px] px-2 text-arara font-bold">✕</button></td></tr>`).join('') : '<tr><td colspan="5" class="px-4 py-6 text-center text-stone-400">Nenhum provento salvo.</td></tr>';
+    }
+
+    function renderRadar() {
+      document.getElementById('radar-cards').innerHTML = ACOES_ESTUDO.slice(0, 3).map(a => `
+        <div class="card p-5 space-y-2">
+          <div class="flex justify-between text-xs"><span class="px-2 py-0.5 rounded-full bg-papel border border-borda font-bold">${a.setor}</span><strong class="text-tartaruga">DY ${a.dy}%</strong></div>
+          <div class="text-base font-extrabold">${a.ticker} <span class="text-xs font-normal text-stone-500">— ${a.nome}</span></div>
+          <div class="text-xs text-stone-600">Ref.: <strong>${fmtBRL(a.preco)}</strong></div>
+          <button type="button" onclick="investiNaAcao('${a.ticker}',${a.preco})" class="w-full rounded-xl bg-garoupa text-white text-xs font-bold">Investi nesta ação hoje</button>
+        </div>`).join('');
+    }
+    function investiNaAcao(tk, pr) {
+      document.getElementById('hm-tipo').value = 'ACAO';
+      document.getElementById('hm-ativo').value = tk;
+      document.getElementById('hm-val').value = (pr * 3).toFixed(2);
+      switchTab('tab-historico');
+      toast(`Formulário preenchido com ${tk}. Confira e salve!`, 'info');
+    }
+    function renderNoticias() {
+      const q = (document.getElementById('news-q').value || '').toLowerCase();
+      document.getElementById('news-box').innerHTML = market.noticias.filter(n => !q || `${n.titulo} ${n.fonte}`.toLowerCase().includes(q)).map(n => `
+        <a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl bg-papel/60 border border-borda hover:border-garoupa">
+          <div class="text-[10px] font-bold text-stone-500 uppercase">${esc(n.fonte)}</div>
+          <div class="text-xs font-bold text-lobo">${esc(n.titulo)}</div>
+        </a>`).join('');
+    }
+    function addEstudo(e) { e.preventDefault(); const d = getData(); d.estudos.unshift({ id: 'e' + Date.now(), data: hojeISO(), titulo: document.getElementById('es-tit').value.trim(), texto: document.getElementById('es-txt').value.trim() }); e.target.reset(); setData(d); renderAll(); toast('Anotação salva!'); }
+    function renderEstudos() { document.getElementById('estudos-box').innerHTML = getData().estudos.map(e => `<div class="p-2.5 rounded-xl bg-papel/60 border border-borda text-xs"><div class="font-bold text-garoupa">${fmtData(e.data)} — ${esc(e.titulo)}</div><p class="text-stone-600">${esc(e.texto)}</p></div>`).join(''); }
+
+    function renderMemoria(r) {
+      document.getElementById('mem-meta').textContent = `${profile?.nome || 'Usuário'} • ${fmtData(hojeISO())} • Base 252 dias úteis`;
+      document.getElementById('mem-status').textContent = r.delta < 0.01 ? `✅ Reconciliação Contábil OK (Δ = ${fmtBRL(r.delta)}) — Zero dupla contagem.` : `⚠️ Divergência: ${fmtBRL(r.delta)}`;
+      document.getElementById('m-a').textContent = fmtBRL(r.A); document.getElementById('m-b').textContent = fmtBRL(r.B);
+      document.getElementById('m-c').textContent = fmtBRL(r.C); document.getElementById('m-d').textContent = fmtBRL(r.D);
+      document.getElementById('m-e').textContent = fmtBRL(r.E); document.getElementById('m-f').textContent = fmtBRL(r.F);
+      document.getElementById('m-p1').textContent = fmtBRL(r.p1); document.getElementById('m-p2').textContent = fmtBRL(r.p2);
+      document.getElementById('m-delta').textContent = fmtBRL(r.delta);
+    }
+    function renderBancada() {
+      const vp = parseFloat(document.getElementById('bc-vp').value) || 0;
+      const ini = document.getElementById('bc-ini').value || '2026-01-05';
+      const fim = document.getElementById('bc-fim').value || hojeISO();
+      const tipo = document.getElementById('bc-tipo').value;
+      const { dc, du } = diasUteis(ini, fim);
+      const tx = tipo === 'IPCA' ? ((1 + market.ipca / 100) * 1.06 - 1) : (market.selic / 100);
+      const fat = tipo === 'DEBENTURE' ? 1 : Math.pow(1 + tx, du / 252);
+      const bruto = vp * fat, ir = Math.max(0, bruto - vp) * aliqIR(dc, tipo);
+      document.getElementById('bc-out').textContent = `DC: ${dc}d | DU (252): ${du} | Fator: ${fat.toFixed(6)} | Bruto: ${fmtBRL(bruto)} | IR: ${fmtBRL(ir)} | Líquido: ${fmtBRL(bruto - ir)}`;
+    }
+    function renderFeriados() {
+      const ano = parseInt(document.getElementById('fer-ano').value, 10) || 2026;
+      document.getElementById('fer-grid').innerHTML = feriadosAno(ano).map(f => `<div class="p-2.5 rounded-xl bg-papel/60 border border-borda flex justify-between"><strong>${fmtData(f.iso)}</strong><span class="text-stone-600">${f.nome}</span></div>`).join('');
+    }
+
+    // Perfil & Backup
+    function salvarPerfilEdicao(e) {
+      e.preventDefault();
+      const r = parseInt(document.getElementById('pf-res').value, 10), i = parseInt(document.getElementById('pf-inf').value, 10), d = parseInt(document.getElementById('pf-div').value, 10);
+      if (r + i + d !== 100) return toast('A soma dos pesos deve ser 100%.', 'err');
+      profile = { ...(profile || {}), nome: document.getElementById('pf-nome').value.trim(), iniciais: document.getElementById('pf-nome').value.trim().split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase(), tel: document.getElementById('pf-tel').value.trim(), email: document.getElementById('pf-email').value.trim(), pesos: { reserva: r, inflacao: i, dividendos: d } };
+      saveJSON(K_PROFILE, profile); renderAll(); toast('Perfil atualizado!');
+    }
+    function dl(c, n, t) { const u = URL.createObjectURL(new Blob([c], { type: t })); const a = document.createElement('a'); a.href = u; a.download = n; a.click(); URL.revokeObjectURL(u); }
+    function exportarCSV() { const r = ['Data;Origem;Ativo;Aplicado;Rend;Atual']; getData().aportes.forEach(a => { const c = calcAporte(a); r.push(`${a.data};${a.origem};${a.ativo};${a.valor};${c.rend.toFixed(2)};${c.atual.toFixed(2)}`); }); dl('\uFEFF' + r.join('\n'), 'meu_real_em_dia.csv', 'text/csv'); }
+    function exportarJSON() { dl(JSON.stringify({ profile, realData }, null, 2), `meu_real_em_dia_backup_${hojeISO()}.json`, 'application/json'); toast('Backup exportado!'); }
+    function importarJSON(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = ev => { try { const j = JSON.parse(ev.target.result); if (j.profile) { profile = j.profile; saveJSON(K_PROFILE, profile); } if (j.realData) { realData = j.realData; saveJSON(K_REAL, realData); } mode = 'real'; renderAll(); toast('Backup restaurado!'); } catch { toast('Arquivo inválido.', 'err'); } };
+      rd.readAsText(f); e.target.value = '';
+    }
+    function apagarTodosDados() { localStorage.removeItem(K_PROFILE); localStorage.removeItem(K_REAL); profile = null; realData = emptyReal(); toast('Dados apagados.', 'info'); location.reload(); }
+
+    // APIs BCB + RSS
+    async function sincronizarBCB(notify = false) {
+      const now = new Date(), q = quintoDiaUtil(now.getFullYear(), now.getMonth());
+      document.getElementById('bar-hoje').textContent = fmtData(hojeISO());
+      document.getElementById('bar-quinto').textContent = `${String(q.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}`;
+      try {
+        const [rs, ri] = await Promise.allSettled([
+          fetch('https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json').then(r => r.json()),
+          fetch('https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados/ultimos/12?formato=json').then(r => r.json())
+        ]);
+        if (rs.status === 'fulfilled' && rs.value?.length) { market.selic = parseFloat(rs.value[rs.value.length - 1].valor); market.live = true; }
+        if (ri.status === 'fulfilled' && ri.value?.length) { let f = 1; ri.value.forEach(i => f *= 1 + parseFloat(i.valor) / 100); market.ipca = (f - 1) * 100; }
+      } catch {}
+      document.getElementById('bar-selic').textContent = `${market.selic.toFixed(2).replace('.', ',')}%`;
+      document.getElementById('bar-ipca').textContent = `${market.ipca.toFixed(2).replace('.', ',')}%`;
+      document.getElementById('bar-source').textContent = market.live ? 'BCB Ao vivo' : 'Referência';
+      renderAll();
+      if (notify) toast(market.live ? 'Taxas do Banco Central atualizadas!' : 'Usando taxas de referência.');
+    }
+
+    async function carregarNoticias(notify = false) {
+      const col = [];
+      try {
+        const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://g1.globo.com/rss/g1/economia/'));
+        const j = await r.json();
+        if (j.status === 'ok' && j.items) j.items.slice(0, 4).forEach(it => col.push({ fonte: 'G1 Economia', titulo: it.title, link: it.link }));
+      } catch {}
+      market.noticias = col.length ? [...col, ...NOTICIAS_CURADAS] : [...NOTICIAS_CURADAS];
+      renderNoticias();
+      if (notify) toast('Notícias atualizadas!', 'info');
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      const hj = hojeISO();
+      ['v-data', 'ap-data', 'hm-data', 'pv-data', 'bc-fim'].forEach(id => { const el = document.getElementById(id); if (el) el.value = hj; });
+      if (profile && profile.nome) {
+        document.getElementById('app-shell').classList.remove('hidden');
+        switchTab('tab-guia');
+      } else {
+        document.getElementById('onboarding-screen').classList.remove('hidden');
+      }
+      sincronizarBCB(false);
+      carregarNoticias(false);
+    });
+  </script>
+</body>
+</html>
